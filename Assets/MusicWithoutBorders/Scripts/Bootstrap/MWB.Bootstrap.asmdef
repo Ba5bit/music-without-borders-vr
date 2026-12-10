@@ -1,0 +1,9 @@
+{
+  "name": "MWB.Bootstrap",
+  "rootNamespace": "MusicWithoutBorders",
+  "references": [],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "allowUnsafeCode": false,
+  "autoReferenced": false
+}

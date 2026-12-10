@@ -1,0 +1,355 @@
+{
+ "lights": [
+  {
+   "name": "Foyer_Light",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.949999988079071,
+    0.8799999952316284
+   ],
+   "energy": 250.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "Hall_Ambient",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.699999988079071
+   ],
+   "energy": 600.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Ceil0",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.7200000286102295
+   ],
+   "energy": 100.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Ceil1",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.7200000286102295
+   ],
+   "energy": 100.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Ceil2",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.7200000286102295
+   ],
+   "energy": 100.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Ceil3",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.7200000286102295
+   ],
+   "energy": 100.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Haegeum_Vitrine_Light",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.8999999761581421,
+    0.75
+   ],
+   "energy": 8.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KR_Spot",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.699999988079071
+   ],
+   "energy": 400.0,
+   "spot_angle": 25.78310009786813,
+   "spot_blend": 0.5,
+   "realtime": false
+  },
+  {
+   "name": "KR_SpotBell",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.699999988079071
+   ],
+   "energy": 500.0,
+   "spot_angle": 40.10704497613871,
+   "spot_blend": 0.5,
+   "realtime": false
+  },
+  {
+   "name": "KZ_Fill",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.800000011920929,
+    0.6000000238418579
+   ],
+   "energy": 300.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KZ_FillBack",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.800000011920929,
+    0.6000000238418579
+   ],
+   "energy": 150.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KZ_Kobyz_Vitrine_Light",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.8999999761581421,
+    0.75
+   ],
+   "energy": 8.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "KZ_ShanyrakSun",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.9300000071525574,
+    0.800000011920929
+   ],
+   "energy": 2500.0,
+   "spot_angle": 28.64788975654116,
+   "spot_blend": 0.20000000298023224,
+   "realtime": false
+  },
+  {
+   "name": "Pad_KR_Spot",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.18000000715255737,
+    0.11999999731779099
+   ],
+   "energy": 900.0,
+   "spot_angle": 18.334649034374994,
+   "spot_blend": 0.4000000059604645,
+   "realtime": true
+  },
+  {
+   "name": "Pad_KZ_Spot",
+   "type": "SPOT",
+   "color": [
+    0.10000000149011612,
+    0.949999988079071,
+    0.75
+   ],
+   "energy": 900.0,
+   "spot_angle": 18.334649034374994,
+   "spot_blend": 0.4000000059604645,
+   "realtime": true
+  },
+  {
+   "name": "Pad_VN_Spot",
+   "type": "SPOT",
+   "color": [
+    0.6200000047683716,
+    0.25,
+    1.0
+   ],
+   "energy": 900.0,
+   "spot_angle": 18.334649034374994,
+   "spot_blend": 0.4000000059604645,
+   "realtime": true
+  },
+  {
+   "name": "VN_Ceil0",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.6499999761581421
+   ],
+   "energy": 110.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_Ceil1",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.6499999761581421
+   ],
+   "energy": 110.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_Ceil2",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.6499999761581421
+   ],
+   "energy": 110.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_Ceil3",
+   "type": "AREA",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.6499999761581421
+   ],
+   "energy": 110.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_LanternLight0",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.550000011920929,
+    0.30000001192092896
+   ],
+   "energy": 90.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_LanternLight1",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.550000011920929,
+    0.30000001192092896
+   ],
+   "energy": 90.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_LanternLight2",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.550000011920929,
+    0.30000001192092896
+   ],
+   "energy": 90.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_LanternLight3",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.550000011920929,
+    0.30000001192092896
+   ],
+   "energy": 90.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_Sao_Vitrine_Light",
+   "type": "POINT",
+   "color": [
+    1.0,
+    0.8999999761581421,
+    0.75
+   ],
+   "energy": 8.0,
+   "spot_angle": 0.0,
+   "spot_blend": 0.0,
+   "realtime": false
+  },
+  {
+   "name": "VN_Spot",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.8799999952316284,
+    0.699999988079071
+   ],
+   "energy": 400.0,
+   "spot_angle": 25.78310009786813,
+   "spot_blend": 0.5,
+   "realtime": false
+  },
+  {
+   "name": "VN_SpotDrum",
+   "type": "SPOT",
+   "color": [
+    1.0,
+    0.8500000238418579,
+    0.6499999761581421
+   ],
+   "energy": 500.0,
+   "spot_angle": 28.64788975654116,
+   "spot_blend": 0.5,
+   "realtime": false
+  }
+ ]
+}

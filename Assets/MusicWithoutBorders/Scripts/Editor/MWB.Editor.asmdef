@@ -1,0 +1,17 @@
+{
+  "name": "MWB.Editor",
+  "rootNamespace": "MusicWithoutBorders.EditorTools",
+  "references": ["MWB.Runtime", "Unity.XR.Interaction.Toolkit", "Unity.XR.CoreUtils", "UnityEngine.UI", "Unity.InputSystem",
+                 "Unity.XR.Management", "Unity.XR.Management.Editor", "Unity.XR.OpenXR", "Unity.XR.OpenXR.Editor",
+                 "Unity.RenderPipelines.Universal.Runtime", "Unity.RenderPipelines.Core.Runtime"],
+  "includePlatforms": ["Editor"],
+  "excludePlatforms": [],
+  "autoReferenced": false,
+  "defineConstraints": ["MWB_XRI", "MWB_OPENXR", "MWB_URP"],
+  "versionDefines": [
+    { "name": "com.unity.xr.interaction.toolkit", "expression": "3.0.0", "define": "MWB_XRI" },
+    { "name": "com.unity.xr.openxr", "expression": "1.9.0", "define": "MWB_OPENXR" },
+    { "name": "com.unity.render-pipelines.universal", "expression": "17.0.0", "define": "MWB_URP" },
+    { "name": "com.unity.inputsystem", "expression": "1.7.0", "define": "MWB_INPUTSYSTEM" }
+  ]
+}

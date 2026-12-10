@@ -313,19 +313,6 @@
    "realtime": false
   },
   {
-   "name": "VN_Sao_Vitrine_Light",
-   "type": "POINT",
-   "color": [
-    1.0,
-    0.8999999761581421,
-    0.75
-   ],
-   "energy": 8.0,
-   "spot_angle": 0.0,
-   "spot_blend": 0.0,
-   "realtime": false
-  },
-  {
    "name": "VN_Spot",
    "type": "SPOT",
    "color": [

@@ -430,3 +430,41 @@ def uv_band(name, r, z0, z1, m, parent, start=0.0, angle=2 * math.pi, repeats=4,
         for l, uv in zip(f.loops, ((u1, 0), (u0, 0), (u0, 1), (u1, 1))):
             l[uvl].uv = uv
     return place(name, _finish(name, bm, m), (0, 0, 0), (0, 0, 0), parent)
+
+
+# ---------------------------------------------------------------- 3D ornaments from Blender/ornaments/motifs.json
+_MOTIFS = {}
+_ORN_MESH = {}
+ORN_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ornaments", "motifs.json")
+
+
+def ornament(name, motif, size, depth, m, parent, loc, rot):
+    """Extruded ornament (flat motif in local XY, thickness along Z, front at +Z). Same motif+size+depth share one mesh."""
+    import json
+    if not _MOTIFS:
+        with open(ORN_FILE) as f:
+            _MOTIFS.update(json.load(f))
+    key = (motif, round(size, 4), round(depth, 4), m.name)
+    me = _ORN_MESH.get(key)
+    if me is None:
+        cu = bpy.data.curves.new("orn_tmp", "CURVE")
+        cu.dimensions = "2D"
+        cu.fill_mode = "BOTH"
+        cu.extrude = depth / 2
+        for poly in _MOTIFS[motif]:
+            sp = cu.splines.new("POLY")
+            sp.points.add(len(poly) - 1)
+            for i, (x, y) in enumerate(poly):
+                sp.points[i].co = (x * size, y * size, 0, 1)
+            sp.use_cyclic_u = True
+        tmp = bpy.data.objects.new("orn_tmp", cu)
+        link(tmp)
+        dg = bpy.context.evaluated_depsgraph_get()
+        me = bpy.data.meshes.new_from_object(tmp.evaluated_get(dg))
+        me.name = f"Orn_{motif}_{int(size * 100)}"
+        bpy.data.objects.remove(tmp)
+        bpy.data.curves.remove(cu)
+        me.materials.clear()
+        me.materials.append(m)
+        _ORN_MESH[key] = me
+    return place(name, me, loc, rot, parent)

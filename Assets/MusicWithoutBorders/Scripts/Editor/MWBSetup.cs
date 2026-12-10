@@ -188,7 +188,8 @@ namespace MusicWithoutBorders.EditorTools
                 panel = "VN_DanBau_Panel", text = "VN_DanBau", touch = new[] { ("VN_DanBau_String", 0f) } },
             new Spec { root = "VN_DanTranh", kind = "touch", voice = Voice.Pluck, hz = 196f, panel = "VN_DanTranh_Panel", text = "VN_DanTranh",
                 touch = new[] { ("VN_DanTranh_Strings", 0f) } },
-            new Spec { root = "VN_SaoTruc", kind = "inspect", voice = Voice.Flute, hz = 783.99f, panel = "VN_Sao_Panel", text = "VN_Sao" },
+            new Spec { root = "VN_DanNguyet", kind = "inspect", voice = Voice.Pluck, hz = 293.66f, panel = "VN_DanNguyet_Panel", text = "VN_DanNguyet" },
+            new Spec { root = "VN_DanNhi", kind = "inspect", voice = Voice.Bowed, hz = 392f, panel = "VN_DanNhi_Panel", text = "VN_DanNhi" },
             new Spec { root = "VN_DongSonDrum", kind = "strike", voice = Voice.Gong, hz = 82.41f, panel = "VN_Drum_Panel", text = "VN_Drum",
                 touch = new[] { ("VN_DongSonDrum_Star", 0f) } },
         };
@@ -239,7 +240,7 @@ namespace MusicWithoutBorders.EditorTools
                 var interactableRoots = new HashSet<Transform>();
                 foreach (var go in all) SetupExhibits(go, interactableRoots);
                 foreach (var go in all) SetupEnvironment(go, interactableRoots);
-                foreach (var go in all) ApplyOrnamentMaterials(go);
+                foreach (var go in all) HideProxies(go);
                 if (roots.TryGetValue("Hall_Stage_Foyer", out var hall)) SetupStageAndFoyer(hall);
                 foreach (var kv in roots)
                     PrefabUtility.SaveAsPrefabAssetAndConnect(kv.Value, $"{PrefabDir}/{kv.Key}.prefab", InteractionMode.AutomatedAction);
@@ -430,35 +431,16 @@ namespace MusicWithoutBorders.EditorTools
             }
         }
 
-        static void ApplyOrnamentMaterials(GameObject room)
+        /// <summary>Block-out parts kept only as touch/strike volumes under the real models (material MWB_Proxy): hide them.</summary>
+        static void HideProxies(GameObject room)
         {
-            var map = new Dictionary<string, string> { { "KZ_TusKiiz", "KZ_TusKiiz_Albedo" }, { "KZ_Syrmak", "KZ_Syrmak_Tile_Albedo" }, { "KZ_Frieze", "KZ_Frieze_Albedo" } };
-            Directory.CreateDirectory(Root + "/Materials");
-            var shader = Shader.Find("Universal Render Pipeline/Lit");
             foreach (var mr in room.GetComponentsInChildren<MeshRenderer>(true))
-            {
-                var mats = mr.sharedMaterials;
-                bool changed = false;
-                for (int i = 0; i < mats.Length; i++)
+                if (mr.sharedMaterials.Any(m => m != null && m.name.StartsWith("MWB_Proxy")))
                 {
-                    if (mats[i] == null) continue;
-                    var key = map.Keys.FirstOrDefault(k => mats[i].name.StartsWith(k));
-                    if (key == null) continue;
-                    var path = $"{Root}/Materials/{key}.mat";
-                    var m = AssetDatabase.LoadAssetAtPath<Material>(path);
-                    if (m == null)
-                    {
-                        m = new Material(shader);
-                        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>($"{Root}/Textures/{map[key]}.png");
-                        m.SetTexture("_BaseMap", tex);
-                        m.SetColor("_BaseColor", Color.white);
-                        m.SetFloat("_Smoothness", 0.1f);
-                        AssetDatabase.CreateAsset(m, path);
-                    }
-                    mats[i] = m; changed = true;
+                    mr.enabled = false;
+                    var mc = mr.GetComponent<MeshCollider>();
+                    if (mc) Object.DestroyImmediate(mc);
                 }
-                if (changed) mr.sharedMaterials = mats;
-            }
         }
 
         // ---------- stage pads, finale, foyer title

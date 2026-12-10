@@ -122,22 +122,6 @@ def yurt_room(root):
     cyl("KZ_Carpet2", 2.1, 0.014, (0, 0, 0.008), dark, root, seg=96)
     cyl("KZ_Carpet3", 1.9, 0.016, (0, 0, 0.009), red, root, seg=96)
     torus("KZ_Carpet4", 1.2, 0.05, (0, 0, 0.016), ochre, root, seg=96, mseg=4)
-    for i in range(16):  # koshkar-muiz (ram horn) motif: two mirrored spirals
-        a = 2 * math.pi * i / 16
-        for side in (-1, 1):
-            pts = []
-            for k in range(14):
-                t = k / 13
-                ang = side * (t * 3.6)
-                rr = 0.22 * (1 - t * 0.8)
-                lx, ly = side * 0.12 + rr * math.cos(ang) * side, rr * math.sin(ang)
-                r0 = 2.75 + ly
-                pts.append(((r0) * math.cos(a) - math.sin(a) * lx, (r0) * math.sin(a) + math.cos(a) * lx, 0.016))
-            tube(f"KZ_Horn{i}_{side}", pts, 0.025, ochre, root, flat=(0.025, 0.002))
-    # syrmak medallion rug under the dombra plinth + ornament frieze on the felt wall (team ornament sheet)
-    uv_disc("KZ_Syrmak_Rug", 1.55, (0, 0.2, 0.019), mat_image("KZ_Syrmak", "KZ_Syrmak_Tile_Albedo.png", 0.95), root, tiles=2.0)
-    uv_band("KZ_Frieze", R + 0.10, 1.35, 1.70, mat_image("KZ_Frieze", "KZ_Frieze_Albedo.png", 0.9), root,
-            start=-math.pi / 2 + door_gap, angle=2 * math.pi - 2 * door_gap, repeats=6)
     # felt wall behind lattice (with door gap)
     lathe("KZ_FeltWall", [(R + 0.12, 0.0), (R + 0.12, wall_h)], 96, felt, (0, 0, 0), root, smooth=True,
           angle=2 * math.pi - 2 * door_gap, rot=(0, 0, -math.pi / 2 + door_gap))
@@ -197,14 +181,17 @@ def yurt_room(root):
     # tus kiiz wall hangings
     tk = mat("tuskiiz", (0.55, 0.07, 0.06), 0.9, noise=0.1)
     tk_or = mat("tuskiiz_orn", (0.90, 0.75, 0.40), 0.8)
-    tk_tex = mat_image("KZ_TusKiiz", "KZ_TusKiiz_Albedo.png", 0.9)
     for k, a in enumerate((math.radians(150), math.radians(30), math.radians(115), math.radians(65))):
         rr = R - 0.12
         hang = empty(f"KZ_TusKiiz{k}", (rr * math.cos(a), rr * math.sin(a), 1.05), (math.pi / 2, 0, a + math.pi / 2), parent=root)
         box(f"KZ_TK{k}_Cloth", (1.1, 1.2, 0.02), (0, 0, 0), tk, hang)
         box(f"KZ_TK{k}_Border", (1.15, 1.25, 0.012), (0, 0, 0.008), tk_or, hang)
-        # ornament face (texture from the team's Kazakh ornament sheet)
-        uv_plane(f"KZ_TK{k}_Ornament", (1.08, 1.18), (0, 0, -0.0115), tk_tex, hang, rot=(math.pi, 0, 0))
+        box(f"KZ_TK{k}_Inner", (1.0, 1.1, 0.012), (0, 0, -0.013), tk, hang)
+        torus(f"KZ_TK{k}_Rosette", 0.25, 0.03, (0, 0, -0.025), tk_or, hang, rot=(0, 0, 0), seg=32, mseg=4)
+        for j in range(4):
+            aa = j * math.pi / 2 + math.pi / 4
+            torus(f"KZ_TK{k}_Horn{j}", 0.1, 0.022, (0.33 * math.cos(aa), 0.38 * math.sin(aa), -0.025), tk_or, hang, seg=20, mseg=4,
+                  angle=math.pi * 1.3, rot=(0, 0, aa))
     # chests (sandyk) along the wall
     chest = mat("sandyk", (0.45, 0.16, 0.06), 0.4, noise=0.15)
     metal = mat("sandyk_metal", (0.78, 0.7, 0.5), 0.35, metal=1.0)
@@ -232,6 +219,49 @@ def yurt_room(root):
     light("KZ_FillBack", "POINT", (0, 2.2, 2.8), 150, (1.0, 0.8, 0.6), size=1.0, parent=root)
     glow = mat_glow_cone("beam_sun", (1.0, 0.92, 0.75), 1.0, 0.025)
     cyl("KZ_SunBeam", 0.85, 3.9, (0, 0.1, 2.75), glow, root, r2=0.8, seg=48, smooth=True, cap=False)
+    kazakh_ornaments(root, R, wall_h, crown_z, crown_r, door_gap)
+
+
+def kazakh_ornaments(root, R, wall_h, crown_z, crown_r, door_gap):
+    """3D carved / cast ornaments made from the team's Kazakh ornament sheet (Blender/ornaments/motifs.json).
+    Real decorations on the yurt's furniture and structure, no flat pictures."""
+    gold = mat("orn_gold", (0.88, 0.66, 0.28), 0.3, metal=1.0)
+    carved = mat("orn_carved", (0.62, 0.20, 0.08), 0.45, noise=0.1)
+    felt_red = mat("orn_felt_red", (0.62, 0.08, 0.07), 0.9)
+    g = empty("KZ_Ornaments", parent=root)
+    # carved door: big motif on the lintel (both faces), stacked motifs on the posts
+    y_door = -R * math.cos(door_gap)
+    for side, yy, rz in (("In", y_door + 0.085, math.pi), ("Out", y_door - 0.085, 0.0)):
+        ornament(f"KZ_Orn_DoorTop{side}", "Muiz_Square_A", 0.34, 0.015, gold, g, (0, yy, 2.1), (math.pi / 2, 0, rz))
+        for sx in (-1, 1):
+            a = -math.pi / 2 + sx * door_gap
+            px, py = R * math.cos(a), R * math.sin(a) + (0.095 if side == "In" else -0.095)
+            for k, z in enumerate((0.5, 1.0, 1.5)):
+                ornament(f"KZ_Orn_Door{side}{sx}_{k}", "Endless_Knot", 0.14, 0.012, gold, g, (px, py, z), (math.pi / 2, 0, rz))
+    # chests (sandyk): cast metal rosette on the front
+    for k, a in enumerate((math.radians(195), math.radians(-15))):
+        rr = R - 0.55 - 0.26
+        ornament(f"KZ_Orn_Chest{k}", "Koshkar_Muiz_Rosette", 0.30, 0.012, gold, g,
+                 (rr * math.cos(a), rr * math.sin(a), 0.24), (math.pi / 2, 0, a + math.pi / 2 + math.pi))
+    # dombra plinth: four motifs around the drum-shaped base
+    for k in range(4):
+        a = k * math.pi / 2 - math.pi / 2
+        ornament(f"KZ_Orn_Plinth{k}", "Muiz_Square_B", 0.22, 0.012, gold, g,
+                 (0.43 * math.cos(a), 0.2 + 0.43 * math.sin(a), 0.33), (math.pi / 2, 0, a + math.pi / 2))
+    # carved band where the roof poles meet the lattice (bel bau): shenber knots facing the centre
+    n = 16
+    for k in range(n):
+        a = -math.pi / 2 + door_gap + 0.18 + (2 * math.pi - 2 * door_gap - 0.36) * k / (n - 1)
+        rr = R - 0.06
+        ornament(f"KZ_Orn_Band{k}", "Shenber_Knot", 0.32, 0.015, gold, g,
+                 (rr * math.cos(a), rr * math.sin(a), wall_h - 0.05), (math.pi / 2, 0, a - math.pi / 2))
+    # shanyrak: four cast pendants hanging on red cords + tassels
+    for k in range(4):
+        a = k * math.pi / 2 + math.pi / 4
+        x, y = (crown_r - 0.12) * math.cos(a), (crown_r - 0.12) * math.sin(a)
+        tube(f"KZ_Orn_Cord{k}", [(x, y, crown_z), (x, y, crown_z - 0.75)], 0.006, felt_red, g, smooth_curve=False)
+        ornament(f"KZ_Orn_Pendant{k}", "Tumar_Rosette_Large", 0.24, 0.012, gold, g, (x, y, crown_z - 0.9), (math.pi / 2, 0, a + math.pi / 2))
+        cyl(f"KZ_Orn_Tassel{k}", 0.03, 0.22, (x, y, crown_z - 1.13), felt_red, g, r2=0.008, seg=10)
 
 
 # ---------------------------------------------------------------- KOREA hanok
@@ -393,8 +423,11 @@ def viet_room(root):
     exhibit_set("VN", root, [
         dict(id="DanBau", kind="box", at=(0, -0.6), size=(1.35, 0.55, 0.65), builder=I.dan_bau, title="ĐÀN BẦU",
              sub="Vietnam · monochord", panel_at=(1.15, -0.25), panel_rot=0.25),
-        dict(id="Sao", kind="vitrine", at=(2.6, 0.6), size=(0.6, 0.45), base=0.85, glass=0.85, rot=math.radians(50),
-             builder=I.sao_truc, title="SÁO TRÚC", sub="bamboo flutes", panel_at=(3.3, -0.45), panel_rot=0.5),
+        # Vietnam list from the team's Notion: dan bau, dan tranh, dan nguyet, dan nhi, Dong Son drum
+        dict(id="DanNguyet", kind="box", at=(2.6, 0.6), size=(0.6, 0.45, 0.4), rot=math.radians(50),
+             builder=I.slot("VN_DanNguyet"), title="ĐÀN NGUYỆT", sub="moon lute", panel_at=(3.3, -0.45), panel_rot=0.5),
+        dict(id="DanNhi", kind="box", at=(-2.7, 2.3), size=(0.55, 0.45, 0.4), rot=math.radians(-40),
+             builder=I.slot("VN_DanNhi"), title="ĐÀN NHỊ", sub="two-string fiddle", panel_at=(-3.35, 1.45), panel_rot=-0.6),
         dict(id="Drum", kind="box", at=(0, 3.0), size=(1.5, 1.5, 0.75), builder=I.dong_son_drum, title="ĐÔNG SƠN BRONZE DRUM",
              sub="Bronze Age · c. 2,000+ years old", panel_at=(-1.45, 2.6), panel_rot=-0.3),
     ])

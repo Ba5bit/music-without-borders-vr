@@ -414,6 +414,13 @@ def eunggo(root_name="KR_Eunggo", loc=(0, 0, 0), rot=(0, 0, 0)):
     return root
 
 
+def slot(root_name):
+    """Empty exhibit root for instruments that only exist as downloaded models (filled by real_models.py)."""
+    def build(loc=(0, 0, 0), rot=(0, 0, 0)):
+        return empty(root_name, loc, rot)
+    return build
+
+
 # ------------------------------------------------------------ VIETNAM
 def dan_bau(root_name="VN_DanBau", loc=(0, 0, 0), rot=(0, 0, 0)):
     m = M()

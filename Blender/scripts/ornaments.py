@@ -99,3 +99,26 @@ for i, m in enumerate(motifs):
     sheet.paste(colorize(m.resize((256, 256)), GOLD, RED), (i * 256, 0))
 sheet.save(f"{out}/_preview_motifs.png")
 print("ok")
+
+# 5) vector outlines of the 6 motifs for 3D carved decorations (used by rooms.py -> lib.ornament_mesh)
+import json
+from skimage import measure
+vec = {}
+for i, m in enumerate(motifs):
+    a = np.array(m.resize((384, 384), Image.LANCZOS)) / 255.0
+    a = np.pad(a, 2)
+    polys = []
+    for c in measure.find_contours(a, 0.5):
+        c = measure.approximate_polygon(c, tolerance=1.8)
+        if len(c) < 4:
+            continue
+        # (row, col) -> (x, y) in -0.5..0.5, y up
+        pts = [[round(float(p[1]) / a.shape[1] - 0.5, 4), round(0.5 - float(p[0]) / a.shape[0], 4)] for p in c]
+        area = 0.5 * sum(pts[k][0] * pts[k - 1][1] - pts[k - 1][0] * pts[k][1] for k in range(len(pts)))
+        if abs(area) < 2e-4:
+            continue
+        polys.append(pts)
+    vec[names[i]] = polys
+with open(f"{out}/motifs.json", "w") as f:
+    json.dump(vec, f)
+print("motifs.json", {k: (len(v), sum(len(p) for p in v)) for k, v in vec.items()})

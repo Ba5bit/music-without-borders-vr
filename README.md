@@ -7,7 +7,7 @@ A small Unity VR museum: a central hall with the **Build a Band** stage, three c
 | --- | --- | --- | --- |
 | Kazakhstan (west, teal pad, harmony) | Dombra | Kobyz, Sybyzgy | Korkyt Ata memorial (wave hand → wind drone) |
 | Korea (north, red pad, rhythm) | **Eunggo** drum (lift it off its tiger frame) | **Geomungo**, **Haegeum** | Divine Bell of King Seongdeok (pull the log) |
-| Vietnam (east, violet pad, melody) | Đàn bầu | Đàn tranh, Sáo trúc | Đông Sơn bronze drum (strike the star) |
+| Vietnam (east, violet pad, melody) | Đàn bầu | Đàn tranh, Đàn nguyệt, Đàn nhị | Đông Sơn bronze drum (strike the star) |
 
 ## What you need
 
@@ -73,41 +73,40 @@ pentatonic at 90 BPM (`ProceduralAudio.cs`), so the whole experience already wor
 To use real audio, select the exhibit (e.g. `KZ_Dombra`) and drop clips into **ExhibitAudio → Sample / Performance / Note Clip**;
 for the stage select `Hall` → **StageBand → Parts → Stem** (3 WAVs, 48 kHz, same length, 8 bars at 90 BPM: KR rhythm, KZ harmony, VN melody).
 
-## Korea room: the Korea Heritage Service models
+## Instrument models
 
-The room has real-size block-outs of the **geomungo, haegeum and eunggo** so the room works today.
-The detailed models are free on Sketchfab (CC BY, credit "KOREA HERITAGE SERVICE"), but downloading needs a Sketchfab login:
+The team's downloaded models are in the rooms: dombra and kobyz (Kazakhstan); eunggo, geomungo, haegeum
+(Korea Heritage Service, Sketchfab, CC BY); đàn bầu, đàn tranh, đàn nguyệt, đàn nhị and the Đông Sơn drum (Vietnam).
+The sybyzgy, Korkyt Ata model and the Divine Bell are still block-outs.
 
-- Geomungo: https://sketchfab.com/3d-models/geomungo-db346b08a7d64795877f74929afb5530
-- Haegeum: https://sketchfab.com/3d-models/haegeum-ba4ababde03842df97027d9ad7538918
-- Eunggo: https://sketchfab.com/3d-models/eunggo-db7764a393604a42a03e276dcf3b7324
+`Blender/models/*.glb` are Quest-ready copies made by `Blender/scripts/optimize_models.py` from the original downloads
+(one mesh per instrument, 2K-16K triangles, 2K textures for the stage instruments and 1K for the rest; the eunggo drum is split off its frame so it
+can be carried to the stage). The original downloads are not in git (too big); keep them in the shared drive. To update one:
 
-1. Log in, press **Download 3D Model → FBX** (or glTF if you add the glTFast package), unzip into
-   `Assets/MusicWithoutBorders/Models/Korea_Sketchfab/<name>/`.
-2. Open the scene, select the placeholder in the Hierarchy (`KR_Geomungo`, `KR_Haegeum`, or `KR_Eunggo_Drum` for the drum part
-   and `KR_Eunggo` for the frame) **and** the downloaded model in the Project window (Ctrl+click both).
-3. Menu **Music Without Borders → Swap Placeholder With Model**. It scales the model to the placeholder's size, sits it on the
-   same spot, hides the block-out and keeps all colliders / scripts / touch zones. Rotate the `_Model` child if it faces the wrong way,
-   then **Overrides → Apply All** on the `Room_Korea` prefab.
+```bash
+cd Blender/scripts
+python3 optimize_models.py -- "<folder that has 'All 3d models' and 'Vietnam Instuments'>" ../models KR_Haegeum
+python3 build.py -- ../museum.blend   # then export as below
+```
 
-The eunggo download is probably one piece (frame + drum). Swap it onto `KR_Eunggo` (the frame); the block-out drum stays
-visible as the carry-able part. For the real drum to be carried, split the drum off in Blender, export it separately and swap it onto `KR_Eunggo_Drum`.
-
-Credits are already in `Resources/exhibits.json` and show on the panels.
+Strings, drum heads and the bronze drum's star stay as invisible block-out parts under each model: they are the
+touch-to-play volumes. To swap a model by hand in Unity instead, select the exhibit in the Hierarchy and the model in the Project
+window and use **Music Without Borders → Swap Placeholder With Model**.
 
 ## Kazakhstan room: ornaments
 
-The ornament sheet (`Blender/textures/source/kazakh_ornament_sheet.png`) was cut into 6 motifs and turned into:
-`KZ_TusKiiz_Albedo` (wall hangings), `KZ_Syrmak_Tile_Albedo` (felt rug under the dombra), `KZ_Frieze_Albedo` (band behind the kerege lattice),
-plus `Textures/Ornaments/KZ_Ornament_*.png` (white on transparent) to use as URP Decals or tinted overlays anywhere.
-Regenerate with `python3 Blender/scripts/ornaments.py <sheet.png> <outdir>`.
+The ornament sheet (`Blender/textures/source/kazakh_ornament_sheet.png`) was traced into vector outlines
+(`Blender/ornaments/motifs.json`, made by `scripts/ornaments.py`) and built as real 3D cast-gold ornaments on the yurt:
+a big motif over the carved door with smaller knots down both door posts, a ring of shenber knots where the roof poles meet the
+lattice, cast rosettes on the two chests, four motifs around the dombra plinth, and four pendants with red tassels hanging
+from the shanyrak. Change sizes and positions in `kazakh_ornaments()` in `Blender/scripts/rooms.py`.
 
 ## Changing the 3D layout
 
 Everything in `Blender/museum.blend` is generated by `Blender/scripts`:
 
 ```bash
-pip install bpy            # Blender as a Python module (Python 3.13 for bpy 5.x)
+pip install bpy scikit-image   # Blender as a Python module (Python 3.13 for bpy 5.x)
 cd Blender/scripts
 python3 build.py -- ../museum.blend
 python3 export.py -- ../museum.blend ../../Assets/MusicWithoutBorders/Models
@@ -119,7 +118,7 @@ Then in Unity run **4. Build Museum Scene → Rebuild prefabs**. Naming rule fro
 (e.g. `KR_Eunggo_Drum_HeadL`); keep interactive parts as separate meshes. 3D text is not exported (panel text is live UI).
 Light positions travel as `LIGHT_<name>` / `LIGHTAIM_<name>` empties plus `mwb_lights.json`.
 
-Performance budget (Quest 3): about 140k triangles for the whole museum now (budget 300k per view), textures ≤2k.
+Performance budget (Quest 3): about 240k triangles for the whole museum, about 100k for the biggest room (budget 300k per view), textures ≤2k.
 
 ## Working together
 

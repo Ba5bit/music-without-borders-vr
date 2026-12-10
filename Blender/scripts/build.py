@@ -40,6 +40,10 @@ RM.corridor("Corridor_S", (0, -mid, 0), 0)
 RM.corridor("Corridor_W", (-mid, 0, 0), math.pi / 2)
 RM.corridor("Corridor_E", (mid, 0, 0), math.pi / 2)
 
+# team's downloaded instrument models replace the block-outs (skipped if Blender/models is empty)
+import real_models
+real_models.install_all()
+
 # overview-only lighting
 ov = use_col("OverviewLights")
 s = light("Overview_Sun", "SUN", (0, 0, 30), 3.0, (1.0, 0.95, 0.88), rot=(math.radians(40), 0, math.radians(35)))

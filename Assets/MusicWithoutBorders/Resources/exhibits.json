@@ -1,42 +1,108 @@
 {
-  "exhibits": [
-    { "id": "KZ_Dombra", "title": "DOMBRA", "native": "домбыра · dombyra", "origin": "Kazakhstan · two-string long-necked lute",
-      "body": "The national instrument of the Kazakhs, played by the fire in every yurt. Players strum both strings with quick wrist strokes to perform küi (instrumental pieces that tell a story) and accompany aitys, improvised song duels. Listen for Kurmangazy's küi \"Adai\". Strum the strings, then carry the dombra to the teal pad.",
-      "credit": "" },
-    { "id": "KZ_Kobyz", "title": "KOBYZ", "native": "қобыз · qobyz", "origin": "Kazakhstan · bowed, 2 horsehair strings, open ladle-shaped body",
-      "body": "The oldest Kazakh instrument, played by baksy healers. Legend says Korkyt Ata, fleeing death, played the kobyz day and night; while it sounded, death could not come near. Its strings of horsehair give a husky, voice-like tone.",
-      "credit": "" },
-    { "id": "KZ_Sybyzgy", "title": "SYBYZGY", "native": "сыбызғы · sybyzghy", "origin": "Kazakhstan · end-blown herder's flute",
-      "body": "A long open flute of reed or wood, played by shepherds on the steppe. The player hums a low drone in the throat while blowing, so one person makes two sounds at once. Press Sound to hear flute and drone together.",
-      "credit": "" },
-    { "id": "KZ_Korkyt", "title": "KORKYT ATA MEMORIAL", "native": "Қорқыт ата · model", "origin": "Kyzylorda region · 1980 · Bek Ibraev and Sovet Isataev",
-      "body": "Four kobyz-shaped stelae hold 40 metal pipes. When the steppe wind blows through them, the monument sings with a low kobyz-like drone. Wave your hand over the model to send it some wind.",
-      "credit": "" },
-
-    { "id": "KR_Eunggo", "title": "EUNGGO", "native": "응고 · eunggo", "origin": "Korea · court drum, came to Goryeo from Song China in 1116",
-      "body": "A wooden drum with skin heads, hung in a frame decorated with phoenix heads and standing on four carved tigers. At the start of a court piece it answers the sakgo drum, before the large geongo. Strike its heads, then lift the drum and carry it to the red pad.",
-      "credit": "Text: team Notion (gugak.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY." },
-    { "id": "KR_Geomungo", "title": "GEOMUNGO", "native": "거문고 · geomungo", "origin": "Korea · from the Goguryeo kingdom, later the scholars' instrument",
-      "body": "A long wooden zither with six silk strings, raised frets and movable bridges. The right hand strikes the strings with a short bamboo stick, the suldae, while the left hand presses them to change pitch. Deep and resonant, with a crisp, percussive attack.",
-      "credit": "Text: team Notion (contents.history.go.kr, The Met, ntok.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY." },
-    { "id": "KR_Haegeum", "title": "HAEGEUM", "native": "해금 · haegeum", "origin": "Korea · recorded since the Goryeo dynasty, court and folk music",
-      "body": "Two silk strings, a slender bamboo neck and a small soundbox. The player rests it upright on one knee and draws a horsehair bow between the two strings, changing pitch with the left hand. Bright, slightly nasal, and able to glide smoothly between notes.",
-      "credit": "Text: team Notion (The Met, gugak.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY." },
-    { "id": "KR_Bell", "title": "DIVINE BELL OF KING SEONGDEOK", "native": "성덕대왕신종 · replica", "origin": "Unified Silla · cast 771 CE · Gyeongju National Museum",
-      "body": "The largest surviving bell in Korea: about 3.7 m tall and 18.9 tonnes, shown here at reduced scale. It is struck from outside with a hanging log, and its deep toll fades in slow waves. Pull the log to ring it.",
-      "credit": "" },
-
-    { "id": "VN_DanBau", "title": "ĐÀN BẦU", "native": "đàn bầu · monochord", "origin": "Vietnam · one string over a long soundbox",
-      "body": "The player plucks harmonics on a single string and bends the pitch with a flexible rod, so the melody slides like a human voice. Pluck the string, then carry the đàn bầu to the violet pad.",
-      "credit": "" },
-    { "id": "VN_DanTranh", "title": "ĐÀN TRANH", "native": "đàn tranh · zither", "origin": "Vietnam · 16 strings with movable bridges",
-      "body": "A zither cousin of the Korean gayageum and geomungo. The right hand plucks with finger picks while the left hand presses the strings beside the bridges to bend and ornament each note.",
-      "credit": "" },
-    { "id": "VN_Sao", "title": "SÁO TRÚC", "native": "sáo trúc · bamboo flute", "origin": "Vietnam · transverse bamboo flute",
-      "body": "A simple side-blown bamboo flute heard in villages across Vietnam, a cousin of the Kazakh sybyzgy. Players decorate the melody with quick trills and bends.",
-      "credit": "" },
-    { "id": "VN_Drum", "title": "ĐÔNG SƠN BRONZE DRUM", "native": "trống đồng Đông Sơn", "origin": "Bronze Age · Đông Sơn culture · 2,000+ years old",
-      "body": "A star shines in the centre of the top face, ringed by engraved birds and scenes of daily life. Bronze drums were played at ceremonies and festivals. Strike the star to hear its deep metallic boom.",
-      "credit": "" }
-  ]
+ "exhibits": [
+  {
+   "id": "KZ_Dombra",
+   "title": "DOMBRA",
+   "native": "домбыра · dombyra",
+   "origin": "Kazakhstan · two-string long-necked lute",
+   "body": "The national instrument of the Kazakhs, played by the fire in every yurt. Players strum both strings with quick wrist strokes to perform küi (instrumental pieces that tell a story) and accompany aitys, improvised song duels. Listen for Kurmangazy's küi \"Adai\". Strum the strings, then carry the dombra to the teal pad.",
+   "credit": ""
+  },
+  {
+   "id": "KZ_Kobyz",
+   "title": "KOBYZ",
+   "native": "қобыз · qobyz",
+   "origin": "Kazakhstan · bowed, 2 horsehair strings, open ladle-shaped body",
+   "body": "The oldest Kazakh instrument, played by baksy healers. Legend says Korkyt Ata, fleeing death, played the kobyz day and night; while it sounded, death could not come near. Its strings of horsehair give a husky, voice-like tone.",
+   "credit": ""
+  },
+  {
+   "id": "KZ_Sybyzgy",
+   "title": "SYBYZGY",
+   "native": "сыбызғы · sybyzghy",
+   "origin": "Kazakhstan · end-blown herder's flute",
+   "body": "A long open flute of reed or wood, played by shepherds on the steppe. The player hums a low drone in the throat while blowing, so one person makes two sounds at once. Press Sound to hear flute and drone together.",
+   "credit": ""
+  },
+  {
+   "id": "KZ_Korkyt",
+   "title": "KORKYT ATA MEMORIAL",
+   "native": "Қорқыт ата · model",
+   "origin": "Kyzylorda region · 1980 · Bek Ibraev and Sovet Isataev",
+   "body": "Four kobyz-shaped stelae hold 40 metal pipes. When the steppe wind blows through them, the monument sings with a low kobyz-like drone. Wave your hand over the model to send it some wind.",
+   "credit": ""
+  },
+  {
+   "id": "KR_Eunggo",
+   "title": "EUNGGO",
+   "native": "응고 · eunggo",
+   "origin": "Korea · court drum, came to Goryeo from Song China in 1116",
+   "body": "A wooden drum with skin heads, hung in a frame decorated with phoenix heads and standing on four carved tigers. At the start of a court piece it answers the sakgo drum, before the large geongo. Strike its heads, then lift the drum and carry it to the red pad.",
+   "credit": "Text: team Notion (gugak.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY."
+  },
+  {
+   "id": "KR_Geomungo",
+   "title": "GEOMUNGO",
+   "native": "거문고 · geomungo",
+   "origin": "Korea · from the Goguryeo kingdom, later the scholars' instrument",
+   "body": "A long wooden zither with six silk strings, raised frets and movable bridges. The right hand strikes the strings with a short bamboo stick, the suldae, while the left hand presses them to change pitch. Deep and resonant, with a crisp, percussive attack.",
+   "credit": "Text: team Notion (contents.history.go.kr, The Met, ntok.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY."
+  },
+  {
+   "id": "KR_Haegeum",
+   "title": "HAEGEUM",
+   "native": "해금 · haegeum",
+   "origin": "Korea · recorded since the Goryeo dynasty, court and folk music",
+   "body": "Two silk strings, a slender bamboo neck and a small soundbox. The player rests it upright on one knee and draws a horsehair bow between the two strings, changing pitch with the left hand. Bright, slightly nasal, and able to glide smoothly between notes.",
+   "credit": "Text: team Notion (The Met, gugak.go.kr). 3D model: KOREA HERITAGE SERVICE [KHS] via Sketchfab, CC BY."
+  },
+  {
+   "id": "KR_Bell",
+   "title": "DIVINE BELL OF KING SEONGDEOK",
+   "native": "성덕대왕신종 · replica",
+   "origin": "Unified Silla · cast 771 CE · Gyeongju National Museum",
+   "body": "The largest surviving bell in Korea: about 3.7 m tall and 18.9 tonnes, shown here at reduced scale. It is struck from outside with a hanging log, and its deep toll fades in slow waves. Pull the log to ring it.",
+   "credit": ""
+  },
+  {
+   "id": "VN_DanBau",
+   "title": "ĐÀN BẦU",
+   "native": "đàn bầu · monochord",
+   "origin": "Vietnam · one string over a long soundbox",
+   "body": "The player plucks harmonics on a single string and bends the pitch with a flexible rod, so the melody slides like a human voice. Pluck the string, then carry the đàn bầu to the violet pad.",
+   "credit": ""
+  },
+  {
+   "id": "VN_DanTranh",
+   "title": "ĐÀN TRANH",
+   "native": "đàn tranh · zither",
+   "origin": "Vietnam · 16 strings with movable bridges",
+   "body": "A zither cousin of the Korean gayageum and geomungo. The right hand plucks with finger picks while the left hand presses the strings beside the bridges to bend and ornament each note.",
+   "credit": ""
+  },
+  {
+   "id": "VN_DanNguyet",
+   "title": "ĐÀN NGUYỆT",
+   "native": "đàn nguyệt · moon lute",
+   "origin": "Vietnam · two-string lute with a round, moon-shaped body",
+   "body": "A long-necked lute with high raised frets, so the player can press a string down between them to bend the pitch. It is a key voice of the southern đờn ca tài tử chamber music and of ritual chầu văn singing.",
+   "credit": ""
+  },
+  {
+   "id": "VN_DanNhi",
+   "title": "ĐÀN NHỊ",
+   "native": "đàn nhị · two-string fiddle",
+   "origin": "Vietnam · bowed, two strings, small snakeskin-covered soundbox",
+   "body": "The player holds it upright and draws a horsehair bow between the two strings, like the Korean haegeum next door. Its bright, singing tone follows the voice in folk songs, theatre and festival bands.",
+   "credit": ""
+  },
+  {
+   "id": "VN_Drum",
+   "title": "ĐÔNG SƠN BRONZE DRUM",
+   "native": "trống đồng Đông Sơn",
+   "origin": "Bronze Age · Đông Sơn culture · 2,000+ years old",
+   "body": "A star shines in the centre of the top face, ringed by engraved birds and scenes of daily life. Bronze drums were played at ceremonies and festivals. Strike the star to hear its deep metallic boom.",
+   "credit": ""
+  }
+ ]
 }

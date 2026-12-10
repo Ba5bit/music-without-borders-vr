@@ -78,7 +78,7 @@ for fname, roots in groups.items():
     bpy.ops.export_scene.fbx(filepath=os.path.join(outdir, fname + ".fbx"), use_selection=True,
                              object_types={"MESH", "EMPTY"}, apply_unit_scale=True, apply_scale_options="FBX_SCALE_ALL",
                              axis_forward="-Z", axis_up="Y", bake_space_transform=True, use_mesh_modifiers=True,
-                             mesh_smooth_type="FACE", add_leaf_bones=False, path_mode="COPY")
+                             mesh_smooth_type="FACE", add_leaf_bones=False, path_mode="COPY", embed_textures=True)
     print("FBX", fname)
 
 bpy.ops.object.select_all(action="SELECT")

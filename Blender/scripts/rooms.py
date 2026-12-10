@@ -187,11 +187,9 @@ def yurt_room(root):
         box(f"KZ_TK{k}_Cloth", (1.1, 1.2, 0.02), (0, 0, 0), tk, hang)
         box(f"KZ_TK{k}_Border", (1.15, 1.25, 0.012), (0, 0, 0.008), tk_or, hang)
         box(f"KZ_TK{k}_Inner", (1.0, 1.1, 0.012), (0, 0, -0.013), tk, hang)
-        torus(f"KZ_TK{k}_Rosette", 0.25, 0.03, (0, 0, -0.025), tk_or, hang, rot=(0, 0, 0), seg=32, mseg=4)
-        for j in range(4):
-            aa = j * math.pi / 2 + math.pi / 4
-            torus(f"KZ_TK{k}_Horn{j}", 0.1, 0.022, (0.33 * math.cos(aa), 0.38 * math.sin(aa), -0.025), tk_or, hang, seg=20, mseg=4,
-                  angle=math.pi * 1.3, rot=(0, 0, aa))
+        # team ornament (3D, raised gold appliqué) instead of the old ring-and-curls placeholder
+        motif = ("Tumar_Rosette_Large", "Muiz_Square_A", "Shenber_Knot", "Koshkar_Muiz_Rosette")[k]
+        ornament(f"KZ_TK{k}_Ornament", motif, 0.78, 0.012, tk_or, hang, (0, 0, -0.026), (math.pi, 0, 0))
     # chests (sandyk) along the wall
     chest = mat("sandyk", (0.45, 0.16, 0.06), 0.4, noise=0.15)
     metal = mat("sandyk_metal", (0.78, 0.7, 0.5), 0.35, metal=1.0)

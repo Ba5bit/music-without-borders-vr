@@ -9,32 +9,79 @@ A small Unity VR museum: a central hall with the **Build a Band** stage, three c
 | Korea (north, red pad, rhythm) | **Eunggo** drum (lift it off its tiger frame) | **Geomungo**, **Haegeum** | Divine Bell of King Seongdeok (pull the log) |
 | Vietnam (east, violet pad, melody) | Đàn bầu | Đàn tranh, Đàn nguyệt, Đàn nhị | Đông Sơn bronze drum (strike the star) |
 
-## What you need
+## Team setup: from GitHub to the Quest
 
-- **Unity 6 LTS** (any 6000.x LTS) installed through Unity Hub **with Android Build Support** (tick OpenJDK and Android SDK & NDK).
-- Git with **Git LFS** (`git lfs install` once per computer). Models, textures, audio and the .blend are stored in LFS.
-- A Meta Quest 2/3/3S in developer mode, or Quest Link / Air Link for testing in the editor.
+Everything is in the repository, including the finished scene, so you don't need to build or bake anything first.
 
-## First time: clone and open
+### 1. Download and open (about 250 MB, plus the Unity install)
 
-```bash
-git lfs install
-git clone https://github.com/Ba5bit/music-without-borders-vr.git
-```
+1. Install [Git LFS](https://git-lfs.com) and **Unity 6000.3.23f1** through Unity Hub. Tick **Android Build Support** with
+   **OpenJDK** and **Android SDK & NDK Tools**. Another 6000.3 version works too, but then don't commit the files it upgrades.
+2. Clone the project. Don't use GitHub's "Download ZIP".
+   ```bash
+   git lfs install
+   git clone https://github.com/Ba5bit/music-without-borders-vr.git
+   ```
+3. Unity Hub → **Add → Add project from disk** → pick the folder. The first opening takes several minutes.
+4. Open `Assets/MusicWithoutBorders/Scenes/Museum.unity`. Unity may show an empty scene at first; that is normal.
 
-1. Unity Hub → **Add → Add project from disk** → pick the cloned folder → open with your Unity 6 LTS editor
-   (if Hub asks for a version, choose your Unity 6 LTS).
-2. A dialog asks to install the XR packages → **Install**. If Unity asks to enable the new Input System and restart → **Yes**.
-3. Run the menu items in order (top menu **Music Without Borders**):
-   1. *Install XR packages* (only if you skipped the dialog)
-   2. *Import XR Starter Assets* (XR Origin rig with teleport + snap turn, from the XR Interaction Toolkit)
-   3. *Configure for Meta Quest* (Android, IL2CPP ARM64, Vulkan, Linear, ASTC, OpenXR + Meta Quest feature + Touch controller profiles, URP tuned for Quest).
-      Then open **Edit → Project Settings → XR Plug-in Management → Project Validation** and press **Fix All**.
-   4. *Build Museum Scene* → creates `Assets/MusicWithoutBorders/Scenes/Museum.unity` and the room prefabs.
-   5. *Bake Lighting for Quest* (optional, before the final build; makes the headset faster).
-4. Test: **Play** with Quest Link, or **File → Build And Run** with the headset plugged in over USB.
+If models or pictures are missing, LFS was not installed when you cloned: run `git lfs install`, then `git lfs pull`.
+You don't need menu items 2 to 5. *4 / 4b* rebuild the scene and replace hand edits.
 
-After step 3–4 commit the generated `ProjectSettings/`, `Packages/`, `Assets/XR/`, scene and prefabs so teammates don't have to repeat it.
+### 2. Try it without a headset
+
+Press **Play**. The keyboard simulator is on by default.
+
+| Key | What it does |
+| --- | --- |
+| W A S D | walk |
+| Hold right mouse button | look around |
+| Left click | play a note, press a button |
+| Hold G | pick up; let go to drop |
+| B | to-do list |
+| F1 | the simulator's own key list |
+
+### 3. Try it on a Quest
+
+Turn on **developer mode** once: Meta Horizon phone app → your headset → Developer mode (Meta asks for a free developer account).
+
+**A. Through the PC (quick test, Windows only).**
+1. In Unity: **Music Without Borders → 7. Play without a headset (simulator on-off)**, so the Console says *Simulator OFF*.
+   **This matters: while the simulator is on, it disconnects the real headset.** Don't commit this setting.
+2. Install Meta's PC Link app. In its settings, under **General**, set it as the active **OpenXR Runtime**.
+3. Connect the Quest by USB (Link) or Wi-Fi (Air Link) and start Link in the headset.
+4. Press **Play** in Unity.
+
+**B. Installed on the headset (the real thing).**
+1. Connect the Quest by USB and accept **Allow USB debugging** inside the headset.
+2. **File → Build Profiles → Android → Switch Platform**, pick your Quest under **Run Device**, then **Build And Run**.
+   The first build is slow.
+3. Later, find it in the headset's library under **Unknown Sources**.
+
+### 4. Quest controls
+
+| Button | What it does |
+| --- | --- |
+| Left stick | walk |
+| Right stick forward, then let go | teleport |
+| Right stick left / right | turn 45° |
+| Right stick back | turn around |
+| Trigger (either hand) | play the note you point at; hold and sweep to strum; strike the bell or drum; press buttons on cards and screens |
+| Grip (either hand), hold | pick up an instrument; let go over its stage pad to place it |
+| Trigger while holding an instrument | play the next note |
+| Touch a string or drum head with the controller | play it (harder hit = louder) |
+| Left Y | to-do list |
+| Right A | jump (came with the starter rig) |
+| Look at an instrument for about a second | open its description |
+
+X, B and the menu button do nothing; the Meta button is the headset's own. Hand tracking isn't supported, so use the controllers.
+
+These are real Quest bindings (XR Interaction Toolkit's `XRI Default Input Actions`, OpenXR Touch profiles for Quest 2, 3, 3S and Pro).
+The keyboard simulator feeds the same actions: left click stands in for the trigger and G for the grip. Two things are Quest-only:
+the list button (read in `MuseumGame.ListPressed`) and vibration (`ExhibitAudio.Haptic`).
+
+**Not tested on a real headset yet.** Check first: comfort and frame rate, reading distance of cards, teleport, picking up and placing
+all three stage instruments, left Y, vibration.
 
 ## How it's put together
 
@@ -58,7 +105,7 @@ Hall centre is the origin; Korea north, Kazakhstan west, Vietnam east, foyer sou
 
 | Feature | Built from |
 | --- | --- |
-| Moving | XRI Starter rig: teleport (right stick forward) + snap turn. Floors, carpets and the stage are Teleportation Areas; furniture blocks the ray. |
+| Moving | XRI Starter rig: walk (left stick), teleport (right stick forward) + snap turn. Floors, carpets and the stage are Teleportation Areas; furniture blocks the ray. |
 | Hero instruments | `XRGrabInteractable` + `HeroInstrument` (dropped somewhere else → falls, returns to its plinth after 10 s) + `MuseumInstrument` (pad id) |
 | Side exhibits ("inspect") | `XRGrabInteractable` + `InspectReturn` (glides back to its vitrine when released) |
 | Strings / drum heads | trigger colliders on the separate mesh parts + `TouchZone` → note + haptic pulse, louder when you hit harder |

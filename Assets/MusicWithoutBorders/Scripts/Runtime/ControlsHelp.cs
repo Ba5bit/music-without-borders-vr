@@ -19,9 +19,10 @@ namespace MusicWithoutBorders
             "<b>Look around</b>   hold right mouse and move the mouse (or arrow keys)\n" +
             "<b>Aim</b>   the hand rays follow the mouse · Tab switches left / right / both hands\n" +
             "<b>Grab / let go</b>   G (grip) · let go of an exhibit and it returns to its place\n" +
-            "<b>Play a note / press a panel button</b>   aim the ray and left-click, or T (trigger)\n" +
+            "<b>Learn about an exhibit</b>   look at it for two seconds: its info card opens\n" +
+            "<b>Play a note / press a card button</b>   aim the ray and left-click, or T (trigger)\n" +
             "<b>Play by touch</b>   walk up and move a hand into the strings or drum head\n" +
-            "<b>Stage</b>   carry a room's hero instrument to its glowing pad, or press \"Send to stage\" on its panel\n" +
+            "<b>Stage</b>   carry a room's hero instrument to its glowing pad, or press \"Send to stage\" on its card\n" +
             "<b>Reset hands</b>   R";
 
         GameObject _card;
@@ -54,7 +55,7 @@ namespace MusicWithoutBorders
             bg.SetParent(_card.transform, false);
             bg.anchorMin = bg.anchorMax = bg.pivot = new Vector2(0, 0);
             bg.anchoredPosition = new Vector2(16, 16);
-            bg.sizeDelta = new Vector2(760, 250);
+            bg.sizeDelta = new Vector2(760, 272);
             bg.gameObject.AddComponent<Image>().color = new Color(0.05f, 0.05f, 0.07f, 0.78f);
 
             var t = new GameObject("Text", typeof(RectTransform)).GetComponent<RectTransform>();

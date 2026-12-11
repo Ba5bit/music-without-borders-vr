@@ -26,7 +26,11 @@ namespace MusicWithoutBorders.EditorTools
                 foreach (var t in root.GetComponentsInChildren<Transform>(true).ToArray())
                 {
                     if (t == null) continue;
-                    if (t.name.EndsWith("_Vitrine_Glass") || t.name.EndsWith("_Vitrine_Frame") || t.name == "KZ_SunBeam")
+                    if (t.name.EndsWith("_Vitrine_Glass") || t.name.EndsWith("_Vitrine_Frame") || t.name == "KZ_SunBeam"
+                        // the gold medallions along the top of the kerege and over the yurt door (Almas: remove the ornaments on top)
+                        || t.name.StartsWith("KZ_Orn_Band") || t.name.StartsWith("KZ_Orn_DoorTop")
+                        // info stands: replaced by the gaze info card (look at an exhibit, the card appears in front of you)
+                        || Panels.Any(p => p.panel == t.name))
                         Object.DestroyImmediate(t.gameObject);
                 }
             }
@@ -45,6 +49,7 @@ namespace MusicWithoutBorders.EditorTools
                 foreach (var t in hallRoot0.GetComponentsInChildren<Transform>(true))
                     if (t.name.StartsWith("Corridor_") && t.name.EndsWith("_Floor")) t.position += Vector3.down * 0.004f;
                 ArchInfill(hallRoot0.transform);
+                FoyerHeader(hallRoot0.transform);
             }
             if (roots.TryGetValue("Hall_Stage_Foyer", out var hall) && roots.TryGetValue("Room_Kazakhstan", out kz)) YurtConnector(hall.transform, kz.transform);
         }
@@ -223,6 +228,7 @@ namespace MusicWithoutBorders.EditorTools
             float top = ceil && ceil.GetComponent<Renderer>() ? ceil.GetComponent<Renderer>().bounds.min.y + 0.02f : 5.0f;
             var holder = new GameObject("Hall_ArchInfills").transform;   // world-aligned holder: the Hall node is rotated (FBX z-up)
             holder.SetParent(Find(hall, "Hall") ?? hall, true);
+            holder.rotation = Quaternion.identity;
             foreach (var key in new[] { "E", "N", "W", "S" })
             {
                 var archTop = Find(hall, "Hall_Arch_" + key + "_Top");
@@ -236,6 +242,23 @@ namespace MusicWithoutBorders.EditorTools
                 var size = alongX ? new Vector3(0.5f, top - bottom, 3.9f) : new Vector3(3.9f, top - bottom, 0.5f);
                 Box(holder, "Hall_Arch_" + key + "_Infill", centre, size, wall);
             }
+        }
+
+        /// <summary>The foyer's front opening runs up to the foyer ceiling (3.7 m) but the corridor ceiling ends at 3.5 m: wall in the slit.</summary>
+        static void FoyerHeader(Transform hall)
+        {
+            var left = Find(hall, "Foyer_Front-1");
+            var right = Find(hall, "Foyer_Front1");
+            var ceil = Find(hall, "Corridor_S_Ceil");
+            var fceil = Find(hall, "Foyer_Ceil");
+            if (!left || !right || !ceil || !fceil) return;
+            var lb = left.GetComponent<Renderer>().bounds; var rb = right.GetComponent<Renderer>().bounds;
+            var cb = ceil.GetComponent<Renderer>().bounds; var fb = fceil.GetComponent<Renderer>().bounds;
+            float x0 = lb.max.x - 0.02f, x1 = rb.min.x + 0.02f, y0 = cb.min.y, y1 = fb.max.y;
+            var holder = new GameObject("Foyer_DoorHeader").transform;
+            holder.SetParent(Find(hall, "Foyer") ?? hall, true);
+            holder.rotation = Quaternion.identity;
+            Box(holder, "Foyer_DoorHeader_Wall", new Vector3((x0 + x1) / 2f, (y0 + y1) / 2f, lb.center.z), new Vector3(x1 - x0, y1 - y0, lb.size.z), left.GetComponent<Renderer>().sharedMaterial);
         }
 
         static Transform Find(Transform root, string name) =>
@@ -261,8 +284,10 @@ namespace MusicWithoutBorders.EditorTools
             var go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;
             go.transform.SetParent(parent, false);
-            go.transform.position = centre;
-            go.transform.localScale = size;
+            // world-aligned box of the given world size, even if the FBX parent is rotated (z-up) or scaled
+            go.transform.SetPositionAndRotation(centre, Quaternion.identity);
+            var ls = parent.lossyScale;
+            go.transform.localScale = new Vector3(size.x / Mathf.Max(1e-4f, Mathf.Abs(ls.x)), size.y / Mathf.Max(1e-4f, Mathf.Abs(ls.y)), size.z / Mathf.Max(1e-4f, Mathf.Abs(ls.z)));
             if (m) go.GetComponent<MeshRenderer>().sharedMaterial = m;
         }
 

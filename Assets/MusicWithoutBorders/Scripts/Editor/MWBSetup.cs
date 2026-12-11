@@ -430,7 +430,15 @@ namespace MusicWithoutBorders.EditorTools
                     z.semitones = semis;
                 }
 
-                if (s.panel != null) AddInfoPanel(room.transform, s, audio);
+                // info: look at the exhibit for a moment and its card appears in front of you (GazeInfo on the camera)
+                if (s.panel != null)
+                {
+                    if (!t.GetComponentInChildren<Collider>()) AddBoundsCollider(t.gameObject, true, 0.05f);
+                    var info = t.gameObject.AddComponent<ExhibitInfo>();
+                    info.exhibitId = s.text;
+                    info.audioTarget = audio;
+                    info.isHero = s.kind == "hero";
+                }
             }
         }
 
@@ -608,6 +616,9 @@ namespace MusicWithoutBorders.EditorTools
             WorldText(banner.transform, "Cousins", "Cousins across borders:  zithers  geomungo ↔ đàn tranh   ·   long-necked lutes  dombra ↔ đàn nguyệt   ·   bowed strings  kobyz ↔ haegeum",
                 stageCentre + Vector3.up * 3.25f + toFoyer * 2.2f, rot, new Vector2(5f, 0.3f), 44, FontStyle.Normal, new Color(1f, 0.85f, 0.6f));
             band.finaleBanner = banner;
+            // floating labels over the stage: turn to whoever looks, so they never read mirrored from the side rooms
+            band.nowPlayingLabel.transform.parent.gameObject.AddComponent<FaceViewer>();
+            foreach (var c in banner.GetComponentsInChildren<Canvas>(true)) c.gameObject.AddComponent<FaceViewer>();
 
             if (foyer)
             {
@@ -620,7 +631,7 @@ namespace MusicWithoutBorders.EditorTools
                     var c = new Vector3(wb.center.x, 0, wb.center.z) + n * (Mathf.Min(wb.extents.x, wb.extents.z) + 0.01f);
                     WorldText(foyer, "FoyerTitle", "MUSIC WITHOUT BORDERS", c + Vector3.up * 2.45f, r, new Vector2(4.2f, 0.45f), 100, FontStyle.Bold, Color.white);
                     WorldText(foyer, "FoyerSub", "Explore different cultures, bring their sounds together", c + Vector3.up * 2.05f, r, new Vector2(4.2f, 0.25f), 50, FontStyle.Italic, new Color(1f, 0.85f, 0.6f));
-                    WorldText(foyer, "FoyerHowTo", "Teleport: push the right thumbstick forward, aim, release  ·  Grab: grip button (let go and it returns)\nPlay: point at an instrument and pull the trigger, or strike / strum it with your hand\nPanels: point and pull the trigger on a button  ·  Stage: carry each hero to its glowing pad, or press \"Send to stage\"",
+                    WorldText(foyer, "FoyerHowTo", "Look at an instrument for two seconds: its story card opens in front of you (point and pull the trigger on its buttons)\nTeleport: push the right thumbstick forward, aim, release  ·  Grab: grip button (let go and it returns)\nPlay: point at an instrument and pull the trigger, or strike / strum it with your hand  ·  Stage: carry each hero to its glowing pad, or press \"Send to stage\" on its card",
                         c + Vector3.up * 1.4f, r, new Vector2(4.2f, 0.7f), 34, FontStyle.Normal, Color.white);
                 }
             }
@@ -672,6 +683,8 @@ namespace MusicWithoutBorders.EditorTools
             if (Camera.main) Camera.main.nearClipPlane = 0.05f;
             if (origin && !origin.GetComponent<ControlsHelp>()) origin.gameObject.AddComponent<ControlsHelp>(); // desktop play: on-screen controls card
             if (origin && !origin.GetComponent<SimulatorBody>()) origin.gameObject.AddComponent<SimulatorBody>(); // desktop play: walls stop you, normal walking speed
+            var head = origin && origin.Camera ? origin.Camera : Camera.main;
+            if (head && !head.GetComponent<GazeInfo>()) head.gameObject.AddComponent<GazeInfo>(); // look at an exhibit: its info card appears
 
             foreach (var side in new[] { "Left", "Right" })
             {

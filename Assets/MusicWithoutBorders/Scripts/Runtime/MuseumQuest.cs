@@ -97,14 +97,14 @@ namespace MusicWithoutBorders
         // ------------------------------------------------------------------ tracker
         void BuildTracker()
         {
-            _track = Ui.World("MWB_Tracker", null, 340, 78, 0.001f, false, 90);
-            Ui.Panel(_track, new Rect(0, 0, 340, 78), new Color(0.055f, 0.05f, 0.075f, 0.82f), 18);
-            Ui.Picture(_track, new Rect(14, 14, 28, 28), Ui.Icon("note"), Ui.Gold);
-            _trackTitle = Ui.Label(_track, "", 18, new Rect(50, 8, 230, 26), Ui.Paper, TextAnchor.MiddleLeft, FontStyle.Bold, true);
-            _trackCount = Ui.Label(_track, "", 18, new Rect(274, 8, 54, 26), Ui.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
-            _trackHint = Ui.Label(_track, "", 14, new Rect(50, 33, 280, 20), Ui.Grey, TextAnchor.MiddleLeft, FontStyle.Normal, true);
-            Ui.Panel(_track, new Rect(16, 62, 308, 6), new Color(1, 1, 1, 0.14f), 3);
-            _trackBar = Ui.Panel(_track, new Rect(16, 62, 308, 6), Ui.Gold, 3); Left(_trackBar.rectTransform);
+            _track = Ui.World("MWB_Tracker", null, 440, 104, 0.00115f, false, 90);
+            Ui.Panel(_track, new Rect(0, 0, 440, 104), new Color(0.055f, 0.05f, 0.075f, 0.9f), 22);
+            Ui.Picture(_track, new Rect(14, 18, 36, 36), Ui.Icon("note"), Ui.Gold);
+            _trackTitle = Ui.Label(_track, "", 23, new Rect(60, 10, 296, 34), Ui.Paper, TextAnchor.MiddleLeft, FontStyle.Bold, true);
+            _trackCount = Ui.Label(_track, "", 24, new Rect(350, 10, 74, 34), Ui.Gold, TextAnchor.MiddleRight, FontStyle.Bold);
+            _trackHint = Ui.Label(_track, "", 18, new Rect(60, 45, 364, 28), new Color(0.86f, 0.84f, 0.8f), TextAnchor.MiddleLeft, FontStyle.Normal, true);
+            Ui.Panel(_track, new Rect(18, 84, 404, 8), new Color(1, 1, 1, 0.18f), 4);
+            _trackBar = Ui.Panel(_track, new Rect(18, 84, 404, 8), Ui.Gold, 4); Left(_trackBar.rectTransform);
             _trackGroup = _track.GetComponent<CanvasGroup>(); _trackGroup.alpha = 0;
         }
         static void Left(RectTransform r) { var p = r.anchoredPosition; p.x -= r.sizeDelta.x / 2; r.pivot = new Vector2(0, 0.5f); r.anchoredPosition = p; }
@@ -185,7 +185,7 @@ namespace MusicWithoutBorders
             var p = h.position + Quaternion.Euler(0, -26f, 0) * _dir * 1.15f + Vector3.up * 0.34f;
             _track.SetPositionAndRotation(p, Quaternion.LookRotation(p - h.position, Vector3.up));
             var nx = Next; float want = nx != null ? Mathf.Clamp01(nx.done() / (float)nx.goal) : 1f;
-            _barK = Mathf.Lerp(_barK, want, Ui.Damp(5f)); _trackBar.rectTransform.sizeDelta = new Vector2(Mathf.Max(6, 308 * _barK), 6);
+            _barK = Mathf.Lerp(_barK, want, Ui.Damp(5f)); _trackBar.rectTransform.sizeDelta = new Vector2(Mathf.Max(8, 404 * _barK), 8);
 
             _bookK = Mathf.MoveTowards(_bookK, _open ? 1 : 0, Time.deltaTime * 3.2f);
             if (_bookK <= 0f) { if (_book.gameObject.activeSelf) _book.gameObject.SetActive(false); return; }

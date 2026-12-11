@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR;
+using UnityEngine.XR.Interaction.Toolkit.Inputs.Readers;
 using UnityEngine.XR.Interaction.Toolkit.Inputs.Simulation;
 #if MWB_INPUTSYSTEM
 using UnityEngine.InputSystem;
@@ -96,7 +97,7 @@ namespace MusicWithoutBorders
             {
                 _nextLook = Time.unscaledTime + 0.5f;
                 var sim = FindFirstObjectByType<XRInteractionSimulator>();
-                if (sim) { Desktop = true; SimulatorPanel(sim, false); }
+                if (sim) { Desktop = true; SimulatorPanel(sim, false); ClickIsTrigger(sim); }
             }
 #if MWB_INPUTSYSTEM
             if (Desktop && Keyboard.current != null && Keyboard.current.f1Key.wasPressedThisFrame)
@@ -104,8 +105,33 @@ namespace MusicWithoutBorders
                 var sim = FindFirstObjectByType<XRInteractionSimulator>();
                 if (sim) SimulatorPanel(sim, !_simPanel);
             }
+            if (_sim) // keys and clicks go to the left hand while Shift is held, or while only the left hand is being moved
+            {
+                bool on = _shift.ReadIsPerformed() || (_sim.manipulatingLeftController && !_sim.manipulatingRightController);
+                if (on != _leftOn) { _leftOn = on; _leftKeys.QueueManualState(on, on ? 1f : 0f); }
+            }
 #endif
         }
+
+        /// <summary>The simulator turns a left click into a grip (pick up) unless it lands on a menu. Here it is always the trigger, so a
+        /// click plays a note; G picks up.</summary>
+        void ClickIsTrigger(XRInteractionSimulator sim)
+        {
+#if MWB_INPUTSYSTEM
+            XRInputButtonReader Reader(string name, params string[] paths)
+            {
+                var r = new XRInputButtonReader(name, name + " Value", false, XRInputButtonReader.InputSourceMode.InputAction);
+                foreach (var path in paths) { r.inputActionPerformed.AddBinding(path); r.inputActionValue.AddBinding(path); }
+                return r;
+            }
+            sim.mouseClickInput = new XRInputButtonReader("Mouse Click", null, false, XRInputButtonReader.InputSourceMode.Unused);
+            sim.triggerInput = Reader("Trigger", "<Keyboard>/t", "<Mouse>/leftButton");
+            _shift = sim.leftDeviceActionsInput; _leftKeys = new XRInputButtonReader("Left Hand", null, false, XRInputButtonReader.InputSourceMode.ManualValue);
+            sim.leftDeviceActionsInput = _leftKeys; _sim = sim;
+#endif
+        }
+
+        XRInteractionSimulator _sim; XRInputButtonReader _shift, _leftKeys; bool _leftOn;
 
         bool _simPanel = true;
         /// <summary>The simulator's own help overlay covers the view; F1 brings it back.</summary>

@@ -4,12 +4,15 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+#if MWB_INPUTSYSTEM
+using UnityEngine.InputSystem;
+#endif
 
 namespace MusicWithoutBorders
 {
     /// <summary>
     /// Play an instrument by pointing at it and pulling the trigger (left click on desktop). Where you point along the
-    /// instrument chooses the note: D E F# A B D'. Keep the trigger held and sweep to strum. Bells and drums are struck.
+    /// instrument chooses the note: D E F# A B D'; the floating note circles can be pointed at too. Keep the trigger held and sweep to strum. Bells and drums are struck.
     /// </summary>
     public class InstrumentPlayer : MonoBehaviour
     {
@@ -26,7 +29,7 @@ namespace MusicWithoutBorders
 
         // the row of note dots shown along the instrument being pointed at
         class Pip { public RectTransform rt; public Image disc; public Text text; public float hit; }
-        Pip[] _pips; float _pipK; ExhibitInfo _pipFor;
+        Pip[] _pips; float _pipK, _pipUntil; ExhibitInfo _pipFor;
 
         void Start()
         {
@@ -68,6 +71,17 @@ namespace MusicWithoutBorders
             var was = h.at; h.at = null;
             if (overUi) return;
             var o = nf.curveOrigin ? nf.curveOrigin : nf.transform;
+            int pip = PipAt(new Ray(o.position, o.forward));
+#if MWB_INPUTSYSTEM
+            // on desktop the hand aims at what is behind the circle, so go by the mouse
+            if (pip < 0 && MuseumGame.Desktop && !h.left && Mouse.current != null && Camera.main) pip = PipAt(Camera.main.ScreenPointToRay(Mouse.current.position.ReadValue()));
+#endif
+            if (pip >= 0)
+            {
+                h.at = _pipFor; h.point = _pips[pip].rt.position;
+                if (press || (down && was == h.at && pip != h.degree && h.degree >= 0)) Play(h.at, pip, h.point, h.left);
+                h.degree = pip; return;
+            }
             int n = Physics.RaycastNonAlloc(o.position, o.forward, Hits, 7f, ~0, QueryTriggerInteraction.Collide);
             Array.Sort(Hits, 0, n, Cmp);
             for (int i = 0; i < n; i++)
@@ -85,6 +99,21 @@ namespace MusicWithoutBorders
             bool changed = was == h.at && deg != h.degree;
             if (press || (down && changed && h.degree >= 0)) Play(h.at, deg, h.point, h.left);
             h.degree = deg;
+        }
+
+        /// <summary>The note circle this ray goes through, or -1.</summary>
+        int PipAt(Ray ray)
+        {
+            if (!_pipFor || _pipK < 0.5f) return -1;
+            int best = -1; float bestK = 1.25f;
+            for (int i = 0; i < _pips.Length; i++)
+            {
+                var rt = _pips[i].rt; if (!rt.gameObject.activeSelf) continue;
+                var to = rt.position - ray.origin; float along = Vector3.Dot(to, ray.direction); if (along <= 0f || along > 7f) continue;
+                float k = (to - ray.direction * along).magnitude / (32f * rt.localScale.x);
+                if (k < bestK) { bestK = k; best = i; }
+            }
+            return best;
         }
 
         static void Play(ExhibitInfo e, int deg, Vector3 at, bool left)
@@ -128,7 +157,8 @@ namespace MusicWithoutBorders
         {
             var want = Pointed && !Pointed.Strike ? Pointed : null;
             if (want && want != _pipFor && _pipK < 0.05f) _pipFor = want;
-            bool show = want && want == _pipFor;
+            if (want) _pipUntil = Time.time + 0.7f; // stay a moment, so the visitor can move from the instrument onto a circle
+            bool show = want ? want == _pipFor : Time.time < _pipUntil;
             _pipK = Mathf.MoveTowards(_pipK, show ? 1f : 0f, Time.deltaTime * (show ? 4f : 6f));
             bool active = _pipK > 0.01f && _pipFor;
             Vector3 a = default, b = default;

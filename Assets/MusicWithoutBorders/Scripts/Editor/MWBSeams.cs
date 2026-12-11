@@ -4,6 +4,7 @@ using System.Linq;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using MusicWithoutBorders;
 
 namespace MusicWithoutBorders.EditorTools
 {
@@ -29,21 +30,177 @@ namespace MusicWithoutBorders.EditorTools
                         Object.DestroyImmediate(t.gameObject);
                 }
             }
-            if (roots.TryGetValue("Room_Kazakhstan", out var kz)) TurnKobyz(kz.transform);
+            if (roots.TryGetValue("Room_Korea", out var kr))
+            {
+                // the eunggo now travels whole; its mallet stays in the room as its own exhibit
+                var mallet = Find(kr.transform, "KR_Eunggo_Mallet");
+                var eunggo = Find(kr.transform, "KR_Eunggo");
+                if (mallet && eunggo && mallet.IsChildOf(eunggo)) mallet.SetParent(eunggo.parent, true);
+            }
+            FaceVisitors(roots);
+            GameObject kz;
             if (roots.TryGetValue("Hall_Stage_Foyer", out var hall) && roots.TryGetValue("Room_Kazakhstan", out kz)) YurtConnector(hall.transform, kz.transform);
         }
 
         /// <summary>Run after everything else, so the shells get no colliders or teleport areas.</summary>
         public static void AfterSetup(IDictionary<string, GameObject> roots)
         {
+            AddStrings(roots);
+            PlacePanels(roots);
+            if (roots.TryGetValue("Hall_Stage_Foyer", out var hallRoot) && roots.TryGetValue("Room_Korea", out var korea)) EunggoAttach(hallRoot.transform, korea.transform);
             var mat = ShellMaterial();
             if (roots.TryGetValue("Room_Korea", out var kr)) Shell(kr.transform, kr.transform, mat, "KR");
             if (roots.TryGetValue("Room_Vietnam", out var vn)) Shell(vn.transform, vn.transform, mat, "VN");
+            MWBAtmosphere.Apply();
+            if (roots.TryGetValue("Room_Kazakhstan", out var kzRoom))
+            {
+                // yurt: a dark box just outside the kerege and dome, so the slit under the dome shows no sky
+                var yc = RoomCentre("KZ");
+                Shell(kzRoom.transform, kzRoom.transform, mat, "KZ", r => { var d = r.bounds.center - yc; d.y = 0; return d.magnitude < 5.5f && r.bounds.size.x < 9f; });
+            }
             if (roots.TryGetValue("Hall_Stage_Foyer", out var hall))
             {
                 var foyer = Find(hall.transform, "Foyer");
                 if (foyer) Shell(foyer, foyer, mat, "Foyer");
             }
+        }
+
+        // ---------- strings: the block-out strings were hidden as proxies, but the downloaded models have none
+        static void ShowStrings(IEnumerable<GameObject> rooms)
+        {
+            Material steel = null;
+            foreach (var room in rooms)
+                foreach (var r in room.GetComponentsInChildren<MeshRenderer>(true))
+                {
+                    if (!(r.name.Contains("_String") || r.name.Contains("_Hair"))) continue;
+                    if (steel == null)
+                    {
+                        var path = MWBBlenderLook.Dir + "/string.mat";
+                        steel = AssetDatabase.LoadAssetAtPath<Material>(path);
+                        if (steel == null) { steel = new Material(Shader.Find("Universal Render Pipeline/Lit")); AssetDatabase.CreateAsset(steel, path); }
+                        steel.SetColor("_BaseColor", new Color(0.86f, 0.82f, 0.72f));
+                        steel.SetFloat("_Metallic", 0.6f);
+                        steel.SetFloat("_Smoothness", 0.7f);
+                        steel.SetFloat("_Cull", 0f);
+                        EditorUtility.SetDirty(steel);
+                    }
+                    r.enabled = true;
+                    r.sharedMaterials = Enumerable.Repeat(steel, r.sharedMaterials.Length).ToArray();
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                }
+        }
+
+        // ---------- info stands: beside the exhibit, facing the visitor, post under the plate
+        static readonly (string exhibit, string panel, string[] extra)[] Panels =
+        {
+            ("KZ_Dombra", "KZ_Dombra_Panel", new[] { "KZ_Dombra_Plinth" }),
+            ("KZ_Kobyz", "KZ_Kobyz_Panel", new[] { "KZ_Kobyz_Vitrine" }),
+            ("KZ_Sybyzgy", "KZ_Sybyzgy_Panel", new[] { "KZ_Sybyzgy_Plinth" }),
+            ("KZ_KorkytAta", "KZ_Korkyt_Panel", new string[0]),
+            ("KR_Eunggo", "KR_Eunggo_Panel", new string[0]),
+            ("KR_Geomungo", "KR_Geomungo_Panel", new[] { "KR_Geomungo_Plinth" }),
+            ("KR_Haegeum", "KR_Haegeum_Panel", new[] { "KR_Haegeum_Vitrine" }),
+            ("KR_Bell", "KR_Bell_Panel", new string[0]),
+            ("VN_DanBau", "VN_DanBau_Panel", new[] { "VN_DanBau_Plinth" }),
+            ("VN_DanTranh", "VN_DanTranh_Panel", new[] { "VN_TranhStand" }),
+            ("VN_DanNguyet", "VN_DanNguyet_Panel", new[] { "VN_DanNguyet_Plinth" }),
+            ("VN_DanNhi", "VN_DanNhi_Panel", new[] { "VN_DanNhi_Plinth" }),
+            ("VN_DongSonDrum", "VN_Drum_Panel", new[] { "VN_Drum_Plinth" }),
+        };
+
+        internal static Vector3 RoomCentre(string exhibit) =>
+            exhibit.StartsWith("KZ") ? new Vector3(-13.7f, 0, 0) : exhibit.StartsWith("KR") ? new Vector3(0, 0, 13.7f) : new Vector3(13.7f, 0, 0);
+
+        /// <summary>Horizontal direction from the exhibit toward where visitors stand.</summary>
+        internal static Vector3 VisitorDir(Vector3 exhibitCentre, string exhibit)
+        {
+            var c = RoomCentre(exhibit);
+            var v = c - exhibitCentre; v.y = 0;
+            if (v.magnitude < 0.8f) { v = -c; v.y = 0; } // centre piece: face the door
+            return v.normalized;
+        }
+
+        static Bounds? BoundsOf(IEnumerable<Renderer> rs)
+        {
+            Bounds? b = null;
+            foreach (var r in rs) { if (b == null) b = r.bounds; else { var x = b.Value; x.Encapsulate(r.bounds); b = x; } }
+            return b;
+        }
+
+        static void PlacePanels(IDictionary<string, GameObject> roots)
+        {
+            Physics.SyncTransforms();
+            foreach (var room in roots.Values)
+                foreach (var (exName, panelName, extra) in Panels)
+                {
+                    var ex = Find(room.transform, exName);
+                    var group = Find(room.transform, panelName);
+                    if (!ex || !group) continue;
+                    var plate = Find(group, panelName + "_Plate");
+                    var post = Find(group, panelName + "_Post");
+                    var ui = group.GetComponentsInChildren<InfoPanel>(true).FirstOrDefault();
+                    if (!plate || !post) continue;
+                    var parts = ex.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled).Concat(
+                        room.GetComponentsInChildren<Renderer>(true).Where(r => extra.Any(e => r.name.StartsWith(e))));
+                    var eb = BoundsOf(parts);
+                    if (eb == null) continue;
+                    var e = eb.Value.center; e.y = 0;
+                    var v = VisitorDir(e, exName);
+                    var side = Vector3.Cross(Vector3.up, v);
+                    var ext = eb.Value.extents;
+                    float hs = Mathf.Abs(ext.x * side.x) + Mathf.Abs(ext.z * side.z);
+                    float hv = Mathf.Abs(ext.x * v.x) + Mathf.Abs(ext.z * v.z);
+                    var own = new HashSet<Collider>(group.GetComponentsInChildren<Collider>(true));
+                    bool Free(Vector3 p) => !Physics.OverlapBox(p + Vector3.up * 0.65f, new Vector3(0.32f, 0.55f, 0.32f), Quaternion.LookRotation(v))
+                        .Any(c => !own.Contains(c) && !c.isTrigger);
+                    var candidates = new[]
+                    {
+                        e + v * (hv * 0.35f) + side * (hs + 0.5f),
+                        e + v * (hv * 0.35f) - side * (hs + 0.5f),
+                        e + v * (hv + 0.45f) + side * (hs * 0.6f + 0.35f),
+                        e + v * (hv + 0.45f) - side * (hs * 0.6f + 0.35f),
+                    };
+                    var target = candidates.FirstOrDefault(Free);
+                    if (target == Vector3.zero) target = candidates[0];
+
+                    // turn the whole stand so the readable side faces the visitor
+                    Vector3 facing = ui ? -ui.transform.forward : plate.forward;
+                    facing.y = 0;
+                    var pr = post.GetComponent<Renderer>().bounds;
+                    var basePt = new Vector3(pr.center.x, 0, pr.center.z);
+                    if (facing.sqrMagnitude > 1e-4f)
+                        group.RotateAround(basePt, Vector3.up, Vector3.SignedAngle(facing.normalized, v, Vector3.up));
+                    pr = post.GetComponent<Renderer>().bounds;
+                    group.position += new Vector3(target.x - pr.center.x, 0, target.z - pr.center.z);
+
+                    // post: straight up from the floor into the middle of the plate
+                    var pb = plate.GetComponent<Renderer>().bounds;
+                    pr = post.GetComponent<Renderer>().bounds;
+                    float wantTop = pb.center.y - 0.01f;
+                    if (pr.size.y > 0.01f)
+                    {
+                        var ls = post.localScale; ls.y *= wantTop / pr.size.y; post.localScale = ls;
+                        pr = post.GetComponent<Renderer>().bounds;
+                    }
+                    var behind = pb.center - v * 0.03f;
+                    post.position += new Vector3(behind.x - pr.center.x, -pr.min.y, behind.z - pr.center.z);
+                    var mc = post.GetComponent<MeshCollider>(); if (mc) { mc.enabled = false; mc.enabled = true; }
+                    Physics.SyncTransforms();
+                }
+        }
+
+        /// <summary>The whole eunggo (frame + drum) stands upright on the Korea pad, facing the hall entrance.</summary>
+        static void EunggoAttach(Transform hall, Transform korea)
+        {
+            var attach = Find(hall, "Attach_KR");
+            var pad = Find(hall, "Pad_KR");
+            var h = Find(korea, "KR_Eunggo");
+            if (!attach || !pad || !h) return;
+            var hb = BoundsOf(h.GetComponentsInChildren<Renderer>(true).Where(r => r.enabled));
+            var padTop = pad.GetComponent<Renderer>() ? pad.GetComponent<Renderer>().bounds.max.y : pad.position.y;
+            float lift = hb.HasValue ? h.position.y - hb.Value.min.y : 0.35f;
+            var p = attach.parent.position;
+            attach.SetPositionAndRotation(new Vector3(p.x, padTop + lift + 0.01f, p.z), h.rotation);
         }
 
         static Transform Find(Transform root, string name) =>
@@ -107,6 +264,11 @@ namespace MusicWithoutBorders.EditorTools
             Box(parent, "Yurt_DoorHeader", new Vector3(xDoor, (lintelTop + top) / 2f, 0), new Vector3(thick, top - lintelTop, half * 2f), wall);
             Box(parent, "Yurt_DoorJamb1", new Vector3(xDoor, lintelTop / 2f, (inner + half) / 2f), new Vector3(thick, lintelTop, half - inner), door);
             Box(parent, "Yurt_DoorJamb-1", new Vector3(xDoor, lintelTop / 2f, -(inner + half) / 2f), new Vector3(thick, lintelTop, half - inner), door);
+            // low portal at the corridor end: the dome's rim dips below the lintel, so the opening seen from the corridor ends at 1.95 m
+            const float portalTop = 1.95f, beam = 0.22f;
+            float px = xEnd - 0.06f;
+            Box(parent, "Yurt_PortalBeam", new Vector3(px, portalTop + beam / 2f, 0), new Vector3(0.12f, beam, inner * 2f), door);
+            Box(parent, "Yurt_PortalWall", new Vector3(px, (portalTop + beam + top) / 2f, 0), new Vector3(0.1f, top - portalTop - beam, outer * 2f), wall);
         }
 
         static Material ShellMaterial()
@@ -122,9 +284,9 @@ namespace MusicWithoutBorders.EditorTools
         }
 
         /// <summary>Box around the room's renderers with outward-facing quads (culled from outside) and a hole where the corridor enters.</summary>
-        static void Shell(Transform measure, Transform parent, Material mat, string tag)
+        static void Shell(Transform measure, Transform parent, Material mat, string tag, System.Func<Renderer, bool> keep = null)
         {
-            var rs = measure.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && !r.name.StartsWith("LIGHT")).ToArray();
+            var rs = measure.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.enabled && !r.name.StartsWith("LIGHT") && (keep == null || keep(r))).ToArray();
             if (rs.Length == 0) return;
             var b = rs[0].bounds;
             foreach (var r in rs) b.Encapsulate(r.bounds);
@@ -183,6 +345,188 @@ namespace MusicWithoutBorders.EditorTools
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = ShadowCastingMode.Off;
             mr.receiveShadows = false;
+        }
+
+        // ---------- facing: turn each instrument so its playing face (or a zither's long side) points at the visitor
+        // front axes were read off close-up renders of each downloaded model
+        static readonly (string root, string model, Vector3 front, bool flat, string[] extra)[] Facing =
+        {
+            ("KZ_Dombra", "KZ_Dombra_Model", new Vector3(0, -1, 0), false, new string[0]),
+            ("KZ_Kobyz", "KZ_Kobyz_Model", new Vector3(0, 1, 0), false, new string[0]),
+            ("KR_Haegeum", "KR_Haegeum_Model", new Vector3(1, 0, 0), false, new string[0]),
+            ("VN_DanNguyet", "VN_DanNguyet_Model", new Vector3(0, 1, 0), false, new string[0]),
+            ("VN_DanNhi", "VN_DanNhi_Model", new Vector3(1, 0, 0), false, new string[0]),
+            ("KR_Geomungo", "KR_Geomungo_Model", new Vector3(1, 0, 0), true, new[] { "KR_Geomungo_Plinth" }),
+            ("VN_DanTranh", "VN_DanTranh_Model", new Vector3(1, 0, 0), true, new[] { "VN_TranhStand" }),
+            ("VN_DanBau", "VN_DanBau_Model", new Vector3(1, 0, 0), true, new[] { "VN_DanBau_Plinth" }),
+        };
+
+        static void FaceVisitors(IDictionary<string, GameObject> roots)
+        {
+            foreach (var room in roots.Values)
+                foreach (var f in Facing)
+                {
+                    var root = Find(room.transform, f.root);
+                    var model = Find(room.transform, f.model);
+                    if (!root || !model) continue;
+                    var b = BoundsOf(model.GetComponentsInChildren<Renderer>(true));
+                    if (b == null) continue;
+                    var c = b.Value.center;
+                    var want = VisitorDir(c, f.root);
+                    var axis = model.TransformDirection(f.front); axis.y = 0;
+                    if (axis.sqrMagnitude < 1e-4f) continue;
+                    axis.Normalize();
+                    float ang;
+                    if (!f.flat) ang = Vector3.SignedAngle(axis, want, Vector3.up);
+                    else
+                    {
+                        var side = Vector3.Cross(Vector3.up, want);
+                        ang = Vector3.SignedAngle(axis, side, Vector3.up);
+                        if (ang > 90f) ang -= 180f; else if (ang < -90f) ang += 180f;
+                    }
+                    if (Mathf.Abs(ang) < 3f) continue;
+                    // the instrument may sit inside its stand/plinth (Blender parents it there): then turn the stand, which carries it
+                    var turn = root;
+                    foreach (var e in f.extra)
+                        for (var p = root.parent; p; p = p.parent)
+                            if (p.name.StartsWith(e)) turn = p;
+                    turn.RotateAround(c, Vector3.up, ang);
+                    Debug.Log("[MWB] Turned " + f.root + " by " + ang.ToString("0") + " deg to face visitors");
+                }
+        }
+
+        // ---------- strings: the downloaded models have none, so lay them on each model's real surface
+        // L = bottom-to-top (or end-to-end) axis, F = playing face normal, S = across; points = (fraction along L, lift off the surface, half spacing)
+        // a negative lift means "this much above the highest point of the middle" (zithers: strings ride on the bridges)
+        static readonly (string model, Vector3 L, Vector3 F, Vector3 S, int count, Vector3[] pts)[] StringSpecs =
+        {
+            ("KZ_Dombra_Model", new Vector3(0, 0, -1), new Vector3(0, -1, 0), new Vector3(1, 0, 0), 2,
+                new[] { new Vector3(0.04f, 0.004f, 0.004f), new Vector3(0.14f, 0.012f, 0.006f), new Vector3(0.86f, 0.004f, 0.003f) }),
+            ("KZ_Kobyz_Model", new Vector3(0, 0, -1), new Vector3(0, 1, 0), new Vector3(1, 0, 0), 2,
+                new[] { new Vector3(0.06f, 0.004f, 0.005f), new Vector3(0.28f, 0.016f, 0.008f), new Vector3(0.86f, 0.006f, 0.005f) }),
+            ("KR_Haegeum_Model", new Vector3(0, 0, -1), new Vector3(1, 0, 0), new Vector3(0, 1, 0), 2,
+                new[] { new Vector3(0.09f, 0.008f, 0.006f), new Vector3(0.80f, 0.004f, 0.004f) }),
+            ("VN_DanNhi_Model", new Vector3(0, 0, -1), new Vector3(1, 0, 0), new Vector3(0, 1, 0), 2,
+                new[] { new Vector3(0.12f, 0.008f, 0.005f), new Vector3(0.84f, 0.004f, 0.004f) }),
+            ("VN_DanNguyet_Model", new Vector3(0, 0, -1), new Vector3(0, 1, 0), new Vector3(1, 0, 0), 2,
+                new[] { new Vector3(0.08f, 0.008f, 0.007f), new Vector3(0.86f, 0.004f, 0.004f) }),
+            ("KR_Geomungo_Model", new Vector3(1, 0, 0), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 6,
+                new[] { new Vector3(0.05f, 0.004f, 0.06f), new Vector3(0.15f, -0.006f, 0.08f), new Vector3(0.85f, -0.006f, 0.08f), new Vector3(0.95f, 0.004f, 0.06f) }),
+            ("VN_DanBau_Model", new Vector3(1, 0, 0), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 1,
+                new[] { new Vector3(0.06f, 0.010f, 0f), new Vector3(0.94f, 0.010f, 0f) }),
+        };
+
+        static void AddStrings(IDictionary<string, GameObject> roots)
+        {
+            var path = MWBBlenderLook.Dir + "/string.mat";
+            var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (mat == null) { mat = new Material(Shader.Find("Universal Render Pipeline/Unlit")); AssetDatabase.CreateAsset(mat, path); }
+            if (mat.shader.name != "Universal Render Pipeline/Unlit") mat.shader = Shader.Find("Universal Render Pipeline/Unlit");
+            mat.SetColor("_BaseColor", new Color(0.92f, 0.88f, 0.76f));
+            EditorUtility.SetDirty(mat);
+
+            foreach (var room in roots.Values)
+                foreach (var s in StringSpecs)
+                {
+                    var model = Find(room.transform, s.model);
+                    if (!model) continue;
+                    // the model's triangles in its own space
+                    var tri = new List<Vector3>();
+                    foreach (var mf in model.GetComponentsInChildren<MeshFilter>(true))
+                    {
+                        if (!mf.sharedMesh) continue;
+                        var v = mf.sharedMesh.vertices; var ix = mf.sharedMesh.triangles;
+                        var m = model.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+                        for (int i = 0; i < ix.Length; i++) tri.Add(m.MultiplyPoint3x4(v[ix[i]]));
+                    }
+                    if (tri.Count == 0) { Debug.LogWarning("[MWB] No readable mesh for strings on " + s.model); continue; }
+                    float lo = float.MaxValue, hi = float.MinValue, flo = float.MaxValue, fhi = float.MinValue, slo = float.MaxValue, shi = float.MinValue;
+                    foreach (var p in tri)
+                    {
+                        lo = Mathf.Min(lo, Vector3.Dot(p, s.L)); hi = Mathf.Max(hi, Vector3.Dot(p, s.L));
+                        flo = Mathf.Min(flo, Vector3.Dot(p, s.F)); fhi = Mathf.Max(fhi, Vector3.Dot(p, s.F));
+                        slo = Mathf.Min(slo, Vector3.Dot(p, s.S)); shi = Mathf.Max(shi, Vector3.Dot(p, s.S));
+                    }
+                    // surface height along F at (along, across); NaN when the ray misses
+                    float Surface(float a, float c)
+                    {
+                        var o = s.L * a + s.S * c + s.F * (fhi + 0.1f);
+                        var d = -s.F; float best = float.NaN;
+                        for (int i = 0; i < tri.Count; i += 3)
+                        {
+                            var e1 = tri[i + 1] - tri[i]; var e2 = tri[i + 2] - tri[i];
+                            var pv = Vector3.Cross(d, e2); float det = Vector3.Dot(e1, pv);
+                            if (Mathf.Abs(det) < 1e-9f) continue;
+                            float inv = 1f / det; var tv = o - tri[i];
+                            float u = Vector3.Dot(tv, pv) * inv; if (u < 0 || u > 1) continue;
+                            var q = Vector3.Cross(tv, e1); float w = Vector3.Dot(d, q) * inv; if (w < 0 || u + w > 1) continue;
+                            float t = Vector3.Dot(e2, q) * inv; if (t < 0) continue;
+                            float h = fhi + 0.1f - t;
+                            if (float.IsNaN(best) || h > best) best = h;
+                        }
+                        return best;
+                    }
+                    float At(float f) => Mathf.Lerp(lo, hi, f);
+                    // centre line: middle of the widest solid run across the body
+                    float bodyF = s.L.z != 0 ? s.pts.OrderByDescending(p => p.z).First().x : 0.5f;
+                    float runStart = 0, bestStart = 0, bestLen = -1; bool inRun = false;
+                    const float step = 0.003f;
+                    for (float c = slo; c <= shi + step; c += step)
+                    {
+                        bool hit = c <= shi && !float.IsNaN(Surface(At(bodyF), c));
+                        if (hit && !inRun) { inRun = true; runStart = c; }
+                        if (!hit && inRun) { inRun = false; if (c - runStart > bestLen) { bestLen = c - runStart; bestStart = runStart; } }
+                    }
+                    if (bestLen <= 0) { Debug.LogWarning("[MWB] Strings skipped on " + s.model + ": no body found"); continue; }
+                    float centre = bestStart + bestLen / 2f;
+                    float SurfaceNear(float a, float c)
+                    {
+                        for (float off = 0; off <= 0.03f; off += 0.003f)
+                        {
+                            var h = Surface(a, c + off); if (!float.IsNaN(h)) return h;
+                            h = Surface(a, c - off); if (!float.IsNaN(h)) return h;
+                        }
+                        return float.NaN;
+                    }
+                    float plateau = float.MinValue;
+                    if (s.pts.Any(p => p.y < 0))
+                        for (float f = 0.15f; f <= 0.85f; f += 0.02f)
+                            for (int k = -1; k <= 1; k++)
+                            {
+                                var h = Surface(At(f), centre + k * bestLen * 0.25f);
+                                if (!float.IsNaN(h)) plateau = Mathf.Max(plateau, h);
+                            }
+
+                    var holder = new GameObject(s.model.Replace("_Model", "") + "_Strings").transform;
+                    holder.SetParent(model, false);
+                    int made = 0;
+                    for (int n = 0; n < s.count; n++)
+                    {
+                        float k = s.count == 1 ? 0f : (n / (float)(s.count - 1)) * 2f - 1f;
+                        var line = new List<Vector3>();
+                        foreach (var p in s.pts)
+                        {
+                            float across = centre + k * p.z;
+                            float h = p.y < 0 ? plateau - p.y : SurfaceNear(At(p.x), centre) + p.y;
+                            if (float.IsNaN(h) || h == float.MinValue) continue;
+                            line.Add(s.L * At(p.x) + s.S * across + s.F * h);
+                        }
+                        if (line.Count < 2) continue;
+                        var go = new GameObject("String" + (n + 1));
+                        go.transform.SetParent(holder, false);
+                        var lr = go.AddComponent<LineRenderer>();
+                        lr.useWorldSpace = false;
+                        lr.positionCount = line.Count;
+                        lr.SetPositions(line.ToArray());
+                        lr.widthMultiplier = s.count > 2 ? 0.0025f : 0.0018f;
+                        lr.numCapVertices = 0;
+                        lr.sharedMaterial = mat;
+                        lr.shadowCastingMode = ShadowCastingMode.Off;
+                        lr.receiveShadows = false;
+                        made++;
+                    }
+                    Debug.Log("[MWB] " + made + " strings on " + s.model);
+                }
         }
     }
 }

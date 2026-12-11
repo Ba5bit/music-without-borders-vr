@@ -56,6 +56,31 @@ namespace MusicWithoutBorders
             ReturnHome();
         }
 
+        /// <summary>Panel button: puts the hero straight onto its stage pad (for instruments too big to carry).</summary>
+        public static void SendToStage(string exhibitId)
+        {
+            foreach (var h in FindObjectsByType<HeroInstrument>(FindObjectsSortMode.None))
+            {
+                if (h.name != exhibitId && !exhibitId.StartsWith(h.name) && !h.name.StartsWith(exhibitId)) continue;
+                var mi = h.GetComponent<MuseumInstrument>();
+                foreach (var pad in FindObjectsByType<PadSocket>(FindObjectsSortMode.None))
+                {
+                    if (mi == null || pad.padId != mi.padId) continue;
+                    if (h._grab.isSelected)
+                    {
+                        if (h._grab.firstInteractorSelecting is PadSocket) return; // already there
+                        h._grab.interactionManager.CancelInteractableSelection((IXRSelectInteractable)h._grab);
+                    }
+                    if (h._pending != null) { h.StopCoroutine(h._pending); h._pending = null; }
+                    h._rb.isKinematic = true;
+                    h._rb.useGravity = false;
+                    h.transform.SetPositionAndRotation(pad.attachTransform.position, pad.attachTransform.rotation);
+                    pad.interactionManager.SelectEnter((IXRSelectInteractor)pad, (IXRSelectInteractable)h._grab);
+                    return;
+                }
+            }
+        }
+
         public void ReturnHome()
         {
             if (!_rb.isKinematic)

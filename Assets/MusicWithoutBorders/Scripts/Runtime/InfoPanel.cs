@@ -93,7 +93,7 @@ namespace MusicWithoutBorders
             float bw = (W - 40 - 20) / 3f;
             Button(rt, "▶ Sound", new Rect(20, H - 88, bw, 38), () => audioTarget?.PlaySample());
             Button(rt, "▶ Performance", new Rect(30 + bw, H - 88, bw, 38), () => audioTarget?.TogglePerformance());
-            if (isHero) Label(rt, "Take me to the stage!", 15, FontStyle.Bold, new Rect(40 + 2 * bw, H - 88, bw, 38), TextAnchor.MiddleCenter, new Color(1f, 0.8f, 0.4f));
+            if (isHero) Button(rt, "Send to stage ▶", new Rect(40 + 2 * bw, H - 88, bw, 38), () => HeroInstrument.SendToStage(exhibitId));
             string[] notes = { "D", "E", "F#", "A", "B", "D'" };
             float nw = (W - 40 - 5 * 6) / 6f;
             for (int i = 0; i < notes.Length; i++)

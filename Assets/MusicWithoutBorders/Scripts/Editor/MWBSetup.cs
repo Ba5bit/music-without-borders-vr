@@ -207,7 +207,8 @@ namespace MusicWithoutBorders.EditorTools
             new Spec { root = "KZ_Sybyzgy", kind = "inspect", voice = Voice.Flute, hz = 587.33f, panel = "KZ_Sybyzgy_Panel", text = "KZ_Sybyzgy" },
             new Spec { root = "KZ_KorkytAta", kind = "strike", voice = Voice.Wind, hz = 73.42f, panel = "KZ_Korkyt_Panel", text = "KZ_Korkyt", hover = true },
 
-            new Spec { root = "KR_Eunggo_Drum", kind = "hero", pad = "KR", display = "Eunggo", country = "Korea", voice = Voice.Drum, hz = 98f,
+            // The eunggo goes to the stage whole (drum stays in its tiger frame); its panel has a "Send to stage" button.
+            new Spec { root = "KR_Eunggo", kind = "hero", pad = "KR", display = "Eunggo", country = "Korea", voice = Voice.Drum, hz = 98f,
                 panel = "KR_Eunggo_Panel", text = "KR_Eunggo", touch = new[] { ("KR_Eunggo_Drum_HeadL", 0f), ("KR_Eunggo_Drum_HeadR", 7f) } },
             new Spec { root = "KR_Eunggo_Mallet", kind = "inspect" },
             new Spec { root = "KR_Geomungo", kind = "touch", voice = Voice.Pluck, hz = 73.42f, panel = "KR_Geomungo_Panel", text = "KR_Geomungo",
@@ -669,6 +670,7 @@ namespace MusicWithoutBorders.EditorTools
                 t.SetPositionAndRotation(new Vector3(spawn.position.x, 0f, spawn.position.z), Quaternion.LookRotation(fwd.normalized, Vector3.up));
             }
             if (Camera.main) Camera.main.nearClipPlane = 0.05f;
+            if (origin && !origin.GetComponent<SimulatorBody>()) origin.gameObject.AddComponent<SimulatorBody>(); // desktop play: walls stop you, normal walking speed
 
             foreach (var side in new[] { "Left", "Right" })
             {

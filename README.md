@@ -94,7 +94,7 @@ Assets/MusicWithoutBorders/
   Textures/      Kazakh ornament textures (tus kiiz, syrmak rug, frieze) + Ornaments/ decals (white on transparent)
   Audio/         Stems/, Samples/, Performances/, Ambient/  ← put WAVs here
   Scripts/       Runtime (interactions), Editor (setup menu), Bootstrap (package installer)
-Blender/         museum.blend + the Python that builds and exports it, renders, full GLB preview
+Blender/         museum.blend + the Python that builds and exports it
 Docs/            final plan
 ```
 
@@ -164,7 +164,7 @@ cd Blender/scripts
 python3 build.py -- ../museum.blend
 python3 export.py -- ../museum.blend ../../Assets/MusicWithoutBorders/Models
 mv ../../Assets/MusicWithoutBorders/Models/lights.json ../../Assets/MusicWithoutBorders/Resources/mwb_lights.json
-mv ../../Assets/MusicWithoutBorders/Models/VR_Museum_full.glb ../
+rm ../../Assets/MusicWithoutBorders/Models/VR_Museum_full.glb   # preview only, not needed in Unity
 ```
 
 Then in Unity run **4. Build Museum Scene → Rebuild prefabs**. Naming rule from the plan: `Country_Object_Part`

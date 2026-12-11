@@ -14,4 +14,3 @@ build / export commands. Changes in this version (Dec 2026):
   `LIGHT_*` / `LIGHTAIM_*` empties + `lights.json`, and `Spawn_Player` marks the start point in the foyer.
 - Fonts are packed into the .blend so panel text survives on other computers.
 
-Renders in `renders/` are from this version.

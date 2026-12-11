@@ -20,8 +20,8 @@ namespace MusicWithoutBorders.EditorTools
 
             var ca = Get<ColorAdjustments>(profile);
             ca.postExposure.Override(0.15f);
-            ca.contrast.Override(14f);
-            ca.saturation.Override(12f);
+            ca.contrast.Override(6f);
+            ca.saturation.Override(2f);
             ca.colorFilter.Override(new Color(1f, 0.97f, 0.93f));
 
             var bloom = Get<Bloom>(profile);

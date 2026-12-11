@@ -282,6 +282,7 @@ namespace MusicWithoutBorders.EditorTools
             if (rebuild)
             {
                 var all = roots.Values.ToList();
+                MWBDecor.Before(roots);
                 MWBSeams.BeforeSetup(roots);
                 var lightDb = LoadLights();
                 foreach (var go in all) SetupLights(go, lightDb);
@@ -293,23 +294,21 @@ namespace MusicWithoutBorders.EditorTools
                 foreach (var go in all) MWBBlenderLook.Apply(go);
                 if (roots.TryGetValue("Hall_Stage_Foyer", out var hall)) SetupStageAndFoyer(hall);
                 MWBSeams.AfterSetup(roots);
+                MWBDecor.After(roots);
                 // Preserve prefab GUIDs so other scenes keep their room references.
                 // All serialized behaviours have matching script filenames.
                 foreach (var kv in roots)
                     PrefabUtility.SaveAsPrefabAssetAndConnect(kv.Value, $"{PrefabDir}/{kv.Key}.prefab", InteractionMode.AutomatedAction);
             }
 
-            // lighting environment (indoor museum: no sun)
-            RenderSettings.ambientMode = AmbientMode.Trilight;
-            RenderSettings.ambientSkyColor = new Color(0.52f, 0.48f, 0.42f);
-            RenderSettings.ambientEquatorColor = new Color(0.36f, 0.31f, 0.26f);
-            RenderSettings.ambientGroundColor = new Color(0.16f, 0.13f, 0.1f);
-            RenderSettings.skybox = null;
+            // lighting: baked room light, probes, a spotlight per exhibit (MWBLighting)
+            MWBLighting.Setup(roots);
 
             if (!fullSetup) new GameObject("XR Interaction Manager").AddComponent<XRInteractionManager>();
             SetupRig(rig, fullSetup, roots);
 
             EditorSceneManager.SaveScene(scene, ScenePath);
+            MWBLighting.Bake();
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
             Debug.Log("[MWB] Museum scene built and saved to " + ScenePath + ". Press Play with Quest Link, or File > Build And Run with the headset plugged in.");
         }
@@ -631,13 +630,13 @@ namespace MusicWithoutBorders.EditorTools
                     var c = new Vector3(wb.center.x, 0, wb.center.z) + n * (Mathf.Min(wb.extents.x, wb.extents.z) + 0.01f);
                     WorldText(foyer, "FoyerTitle", "MUSIC WITHOUT BORDERS", c + Vector3.up * 2.45f, r, new Vector2(4.2f, 0.45f), 100, FontStyle.Bold, Color.white);
                     WorldText(foyer, "FoyerSub", "Explore different cultures, bring their sounds together", c + Vector3.up * 2.05f, r, new Vector2(4.2f, 0.25f), 50, FontStyle.Italic, new Color(1f, 0.85f, 0.6f));
-                    WorldText(foyer, "FoyerHowTo", "Look at an instrument for two seconds: its story card opens in front of you (point and pull the trigger on its buttons)\nTeleport: push the right thumbstick forward, aim, release  ·  Grab: grip button (let go and it returns)\nPlay: point at an instrument and pull the trigger, or strike / strum it with your hand  ·  Stage: carry each hero to its glowing pad, or press \"Send to stage\" on its card",
-                        c + Vector3.up * 1.4f, r, new Vector2(4.2f, 0.7f), 34, FontStyle.Normal, Color.white);
+                    WorldText(foyer, "FoyerHowTo", "Three rooms, twelve instruments, one stage.\nMeet them, play them, build a band.",
+                        c + Vector3.up * 1.5f, r, new Vector2(4.2f, 0.5f), 40, FontStyle.Normal, Color.white);
                 }
             }
         }
 
-        static UnityEngine.UI.Text WorldText(Transform parent, string name, string s, Vector3 pos, Quaternion rot, Vector2 sizeM, int fontSize, FontStyle style, Color c)
+        internal static UnityEngine.UI.Text WorldText(Transform parent, string name, string s, Vector3 pos, Quaternion rot, Vector2 sizeM, int fontSize, FontStyle style, Color c)
         {
             var go = new GameObject(name, typeof(RectTransform));
             go.transform.SetParent(parent, true);
@@ -681,7 +680,7 @@ namespace MusicWithoutBorders.EditorTools
                 t.SetPositionAndRotation(new Vector3(spawn.position.x, 0f, spawn.position.z), Quaternion.LookRotation(fwd.normalized, Vector3.up));
             }
             if (Camera.main) Camera.main.nearClipPlane = 0.05f;
-            if (origin && !origin.GetComponent<ControlsHelp>()) origin.gameObject.AddComponent<ControlsHelp>(); // desktop play: on-screen controls card
+            if (origin && !origin.GetComponent<MuseumGame>()) origin.gameObject.AddComponent<MuseumGame>(); // to-do list, button prompts, playing by pointing
             if (origin && !origin.GetComponent<SimulatorBody>()) origin.gameObject.AddComponent<SimulatorBody>(); // desktop play: walls stop you, normal walking speed
             var head = origin && origin.Camera ? origin.Camera : Camera.main;
             if (head && !head.GetComponent<GazeInfo>()) head.gameObject.AddComponent<GazeInfo>(); // look at an exhibit: its info card appears
@@ -756,15 +755,11 @@ namespace MusicWithoutBorders.EditorTools
         }
 
         // ------------------------------------------------------------------ 5. bake lighting
-        [MenuItem("Music Without Borders/5. Bake Lighting for Quest (optional, slow)", priority = 5)]
+        [MenuItem("Music Without Borders/5. Bake Lighting (about a minute)", priority = 5)]
         public static void BakeLighting()
         {
-            if (!EditorUtility.DisplayDialog("Music Without Borders", "Switch room lights to Baked and start a lightmap bake? Stage pad spotlights stay realtime. This can take a while.", "Bake", "Cancel")) return;
-            foreach (var l in Object.FindObjectsByType<Light>(FindObjectsSortMode.None))
-                if (l.lightmapBakeType != LightmapBakeType.Realtime) l.lightmapBakeType = LightmapBakeType.Baked;
-            var settings = new LightingSettings { bakedGI = true, realtimeGI = false, lightmapResolution = 12, lightmapMaxSize = 1024, mixedBakeMode = MixedLightingMode.IndirectOnly };
-            Lightmapping.lightingSettings = settings;
-            Lightmapping.BakeAsync();
+            EditorSceneManager.OpenScene(ScenePath);
+            MWBLighting.Bake();
         }
 
         // ------------------------------------------------------------------ helper: swap a block-out for a downloaded model

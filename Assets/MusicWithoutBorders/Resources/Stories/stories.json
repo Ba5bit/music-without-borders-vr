@@ -1,0 +1,40 @@
+{
+  "stories": [
+    {
+      "country": "KZ",
+      "title": "Voices of the Steppe",
+      "subtitle": "How riders, shamans and poets made Kazakh music",
+      "slides": [
+        { "image": "KZ_1", "title": "Music that travels", "body": "For centuries Kazakh families moved with their herds across the Great Steppe. Their instruments had to travel too: light, carved from one piece of wood, easy to hang on a saddle or on the wall of a yurt." },
+        { "image": "KZ_2", "title": "A story without words", "body": "The dombra has only two strings, yet a player can tell a whole legend on it. Such a piece is called a küy. One küy is said to have broken the news of a son's death to a khan whom nobody dared to tell. UNESCO listed the art of dombra küy in 2014." },
+        { "image": "KZ_3", "title": "Korkyt and the qobyz", "body": "Legend says the wise man Korkyt ran from death to every corner of the world. At last he sat by the Syr Darya river and played his qobyz without stopping. As long as the music lasted, death could not come near. Shamans later used the qobyz to heal." },
+        { "image": "KZ_4", "title": "Aitys: a duel of songs", "body": "Two poets sit face to face with their dombras and invent verses on the spot, with jokes, news and sharp criticism. The wittiest one wins, and the audience decides. Kazakhstan and Kyrgyzstan share this art on the UNESCO list since 2015." },
+        { "image": "KZ_5", "title": "From the steppe to the stage", "body": "In the 1800s the composer Kurmangazy wrote Saryarqa, a küy that sounds like horses galloping over the golden steppe. Today an orchestra of folk instruments carries his name, and young bands play the dombra beside electric guitars." }
+      ]
+    },
+    {
+      "country": "KR",
+      "title": "Bells, Cranes and Hills",
+      "subtitle": "Court ritual, a dancing crane and a song for everybody",
+      "slides": [
+        { "image": "KR_1", "title": "Music for the ancestors", "body": "Every year at the Jongmyo shrine in Seoul, musicians and rows of dancers honour the kings of the Joseon dynasty. The melodies go back to the 1400s, so this is one of the oldest royal ceremonies in the world that is still performed." },
+        { "image": "KR_2", "title": "The black crane", "body": "In the kingdom of Goguryeo the minister Wang San-ak rebuilt a Chinese zither and wrote a hundred pieces for it. The story goes that a black crane flew in and danced. People named the instrument after it, and in time it became the geomungo." },
+        { "image": "KR_3", "title": "The bell you hear for miles", "body": "The great bell of King Seongdeok was finished in the year 771. It is struck from outside with a hanging log, and its deep voice swells and fades like breathing. Its nickname is Emille, after a sad legend about a child heard in its sound." },
+        { "image": "KR_4", "title": "Pansori: one voice, one drum", "body": "A single singer plays every character of a long tale, with only a fan and a drummer for company. A full story can last for hours, and the audience calls out to cheer the singer on. UNESCO honoured pansori in 2003." },
+        { "image": "KR_5", "title": "Arirang, the song of the hills", "body": "Arirang tells of a loved one walking over a mountain pass. Nobody knows who wrote it. There are thousands of verses and every region sings its own, in the North and in the South alike. Both versions are on the UNESCO list." }
+      ]
+    },
+    {
+      "country": "VN",
+      "title": "Drums, Rivers and Lotus",
+      "subtitle": "From bronze drums to night songs in the Mekong delta",
+      "slides": [
+        { "image": "VN_1", "title": "The sun on the drum", "body": "More than two thousand years ago the people of Đông Sơn cast huge drums of bronze. A star or sun shines in the middle, and around it run circles of birds, boats and dancers: a picture book of an ancient world, made to be struck." },
+        { "image": "VN_2", "title": "Nhã nhạc, the elegant music", "body": "In the imperial city of Huế, flutes, lutes, zithers and drums accompanied coronations and the festivals of the court. When the last emperor gave up his throne in 1945, the music almost fell silent. Today it is heard again in Huế." },
+        { "image": "VN_3", "title": "Quan họ: songs across the water", "body": "In the villages around Bắc Ninh, a pair of women sings a verse and a pair of men must answer with the same tune and new words. They sing in pagodas, in gardens and from boats, the women wearing wide flat palm hats." },
+        { "image": "VN_4", "title": "One string is enough", "body": "The đàn bầu has a single string. The right hand touches it lightly while plucking, the left bends a flexible rod, and the tone slides like a human voice. An old saying warns girls not to listen, or they will fall in love with the player." },
+        { "image": "VN_5", "title": "Đờn ca tài tử", "body": "In the Mekong delta friends gather after work, on a porch or in a boat, and play for the joy of it. Everyone improvises around the same melody. From these evenings grew cải lương, the southern opera. UNESCO listed the tradition in 2013." }
+      ]
+    }
+  ]
+}

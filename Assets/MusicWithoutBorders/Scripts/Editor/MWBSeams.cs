@@ -225,7 +225,7 @@ namespace MusicWithoutBorders.EditorTools
             var post = Find(hall, "Hall_Arch_E_Post1") ?? Find(hall, "Hall_Arch_E_Post-1");
             var wall = post && post.GetComponent<Renderer>() ? post.GetComponent<Renderer>().sharedMaterial : null;
             var ceil = Find(hall, "Hall_Ceiling");
-            float top = ceil && ceil.GetComponent<Renderer>() ? ceil.GetComponent<Renderer>().bounds.min.y + 0.02f : 5.0f;
+            float top = ceil && ceil.GetComponent<Renderer>() ? ceil.GetComponent<Renderer>().bounds.min.y + 0.02f : 5.02f;
             var holder = new GameObject("Hall_ArchInfills").transform;   // world-aligned holder: the Hall node is rotated (FBX z-up)
             holder.SetParent(Find(hall, "Hall") ?? hall, true);
             holder.rotation = Quaternion.identity;
@@ -414,7 +414,7 @@ namespace MusicWithoutBorders.EditorTools
             ("KZ_Dombra", "KZ_Dombra_Model", new Vector3(0, -1, 0), false, new string[0]),
             ("KZ_Kobyz", "KZ_Kobyz_Model", new Vector3(0, 1, 0), false, new string[0]),
             ("KR_Haegeum", "KR_Haegeum_Model", new Vector3(1, 0, 0), false, new string[0]),
-            ("VN_DanNguyet", "VN_DanNguyet_Model", new Vector3(0, 1, 0), false, new string[0]),
+            ("VN_DanNguyet", "VN_DanNguyet_Model", new Vector3(0, -1, 0), false, new string[0]),
             ("VN_DanNhi", "VN_DanNhi_Model", new Vector3(1, 0, 0), false, new string[0]),
             ("KR_Geomungo", "KR_Geomungo_Model", new Vector3(1, 0, 0), true, new[] { "KR_Geomungo_Plinth" }),
             ("VN_DanTranh", "VN_DanTranh_Model", new Vector3(1, 0, 0), true, new[] { "VN_TranhStand" }),
@@ -455,7 +455,7 @@ namespace MusicWithoutBorders.EditorTools
                 }
         }
 
-        // ---------- strings: the downloaded models have none, so lay them on each model's real surface
+        // ---------- strings: these downloaded models have none (the Vietnamese ones have their own), so lay them on each model's real surface
         // L = bottom-to-top (or end-to-end) axis, F = playing face normal, S = across; points = (fraction along L, lift off the surface, half spacing)
         // a negative lift means "this much above the highest point of the middle" (zithers: strings ride on the bridges)
         static readonly (string model, Vector3 L, Vector3 F, Vector3 S, int count, Vector3[] pts)[] StringSpecs =
@@ -466,14 +466,8 @@ namespace MusicWithoutBorders.EditorTools
                 new[] { new Vector3(0.06f, 0.004f, 0.005f), new Vector3(0.28f, 0.016f, 0.008f), new Vector3(0.86f, 0.006f, 0.005f) }),
             ("KR_Haegeum_Model", new Vector3(0, 0, -1), new Vector3(1, 0, 0), new Vector3(0, 1, 0), 2,
                 new[] { new Vector3(0.09f, 0.008f, 0.006f), new Vector3(0.80f, 0.004f, 0.004f) }),
-            ("VN_DanNhi_Model", new Vector3(0, 0, -1), new Vector3(1, 0, 0), new Vector3(0, 1, 0), 2,
-                new[] { new Vector3(0.12f, 0.008f, 0.005f), new Vector3(0.84f, 0.004f, 0.004f) }),
-            ("VN_DanNguyet_Model", new Vector3(0, 0, -1), new Vector3(0, 1, 0), new Vector3(1, 0, 0), 2,
-                new[] { new Vector3(0.08f, 0.008f, 0.007f), new Vector3(0.86f, 0.004f, 0.004f) }),
             ("KR_Geomungo_Model", new Vector3(1, 0, 0), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 6,
                 new[] { new Vector3(0.05f, 0.004f, 0.06f), new Vector3(0.15f, -0.006f, 0.08f), new Vector3(0.85f, -0.006f, 0.08f), new Vector3(0.95f, 0.004f, 0.06f) }),
-            ("VN_DanBau_Model", new Vector3(1, 0, 0), new Vector3(0, 0, -1), new Vector3(0, 1, 0), 1,
-                new[] { new Vector3(0.06f, 0.010f, 0f), new Vector3(0.94f, 0.010f, 0f) }),
         };
 
         static void AddStrings(IDictionary<string, GameObject> roots)

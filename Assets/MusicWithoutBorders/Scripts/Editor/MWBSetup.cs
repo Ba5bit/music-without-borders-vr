@@ -605,7 +605,7 @@ namespace MusicWithoutBorders.EditorTools
             var banner = new GameObject("FinaleBanner");
             banner.transform.SetParent(hall, false);
             WorldText(banner.transform, "Title", "MUSIC WITHOUT BORDERS", stageCentre + Vector3.up * 3.7f + toFoyer * 2.2f, rot, new Vector2(5f, 0.6f), 110, FontStyle.Bold, Color.white);
-            WorldText(banner.transform, "Cousins", "Cousins across borders:  zithers  geomungo ↔ đàn tranh   ·   flutes  sybyzgy ↔ sáo trúc   ·   bowed strings  kobyz ↔ haegeum",
+            WorldText(banner.transform, "Cousins", "Cousins across borders:  zithers  geomungo ↔ đàn tranh   ·   long-necked lutes  dombra ↔ đàn nguyệt   ·   bowed strings  kobyz ↔ haegeum",
                 stageCentre + Vector3.up * 3.25f + toFoyer * 2.2f, rot, new Vector2(5f, 0.3f), 44, FontStyle.Normal, new Color(1f, 0.85f, 0.6f));
             band.finaleBanner = banner;
 
@@ -620,8 +620,8 @@ namespace MusicWithoutBorders.EditorTools
                     var c = new Vector3(wb.center.x, 0, wb.center.z) + n * (Mathf.Min(wb.extents.x, wb.extents.z) + 0.01f);
                     WorldText(foyer, "FoyerTitle", "MUSIC WITHOUT BORDERS", c + Vector3.up * 2.45f, r, new Vector2(4.2f, 0.45f), 100, FontStyle.Bold, Color.white);
                     WorldText(foyer, "FoyerSub", "Explore different cultures, bring their sounds together", c + Vector3.up * 2.05f, r, new Vector2(4.2f, 0.25f), 50, FontStyle.Italic, new Color(1f, 0.85f, 0.6f));
-                    WorldText(foyer, "FoyerHowTo", "1  Teleport: push the right thumbstick forward, aim, release\n2  Grab: grip button · Inspect: grab an exhibit, let go to return it\n3  Place: carry one instrument from each room to its glowing pad on the stage",
-                        c + Vector3.up * 1.45f, r, new Vector2(4.2f, 0.6f), 38, FontStyle.Normal, Color.white);
+                    WorldText(foyer, "FoyerHowTo", "Teleport: push the right thumbstick forward, aim, release  ·  Grab: grip button (let go and it returns)\nPlay: point at an instrument and pull the trigger, or strike / strum it with your hand\nPanels: point and pull the trigger on a button  ·  Stage: carry each hero to its glowing pad, or press \"Send to stage\"",
+                        c + Vector3.up * 1.4f, r, new Vector2(4.2f, 0.7f), 34, FontStyle.Normal, Color.white);
                 }
             }
         }
@@ -670,6 +670,7 @@ namespace MusicWithoutBorders.EditorTools
                 t.SetPositionAndRotation(new Vector3(spawn.position.x, 0f, spawn.position.z), Quaternion.LookRotation(fwd.normalized, Vector3.up));
             }
             if (Camera.main) Camera.main.nearClipPlane = 0.05f;
+            if (origin && !origin.GetComponent<ControlsHelp>()) origin.gameObject.AddComponent<ControlsHelp>(); // desktop play: on-screen controls card
             if (origin && !origin.GetComponent<SimulatorBody>()) origin.gameObject.AddComponent<SimulatorBody>(); // desktop play: walls stop you, normal walking speed
 
             foreach (var side in new[] { "Left", "Right" })

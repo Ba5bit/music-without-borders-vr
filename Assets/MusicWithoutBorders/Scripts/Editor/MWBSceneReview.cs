@@ -53,6 +53,10 @@ namespace MusicWithoutBorders.EditorTools
                 Shot(cam, rt, dir, "Seam_VN_in", new Vector3(11.8f, 1.6f, -0.9f), new Vector3(9.0f, 1.9f, 0), 80);
                 Shot(cam, rt, dir, "Seam_Foyer_in", new Vector3(0.9f, 1.6f, -11.0f), new Vector3(0, 1.9f, -9.0f), 80);
                 cam.backgroundColor = new Color(0.55f, 0.6f, 0.68f);
+                Shot(cam, rt, dir, "Hall_arches_NE", new Vector3(-2.5f, 1.6f, -2.5f), new Vector3(4.9f, 3.6f, 4.9f), 80);
+                Shot(cam, rt, dir, "Hall_arch_W", new Vector3(2.0f, 1.6f, 0.5f), new Vector3(-7f, 3.4f, 0), 70);
+                Shot(cam, rt, dir, "Yurt_door_floor", new Vector3(-8.0f, 1.7f, 1.0f), new Vector3(-10.2f, 0f, -0.2f), 70);
+                Shot(cam, rt, dir, "Panel_close", new Vector3(-12.6f, 1.5f, -1.2f), new Vector3(-13.4f, 1.2f, -2.0f), 60);
                 Shot(cam, rt, dir, "Seam_KZ_out", new Vector3(-7.0f, 6.5f, -6.5f), new Vector3(-9.6f, 1.8f, 0), 55);
                 Shot(cam, rt, dir, "Seam_KR_out", new Vector3(5.5f, 6.5f, 6.0f), new Vector3(0, 2f, 9.2f), 55);
                 cam.backgroundColor = new Color(0.025f, 0.025f, 0.03f);

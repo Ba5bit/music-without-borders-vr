@@ -39,6 +39,13 @@ namespace MusicWithoutBorders.EditorTools
             }
             FaceVisitors(roots);
             GameObject kz;
+            if (roots.TryGetValue("Hall_Stage_Foyer", out var hallRoot0))
+            {
+                // corridor floors overlap the hall and room floors at both ends: sink them 4 mm so the other floor wins instead of flickering
+                foreach (var t in hallRoot0.GetComponentsInChildren<Transform>(true))
+                    if (t.name.StartsWith("Corridor_") && t.name.EndsWith("_Floor")) t.position += Vector3.down * 0.004f;
+                ArchInfill(hallRoot0.transform);
+            }
             if (roots.TryGetValue("Hall_Stage_Foyer", out var hall) && roots.TryGetValue("Room_Kazakhstan", out kz)) YurtConnector(hall.transform, kz.transform);
         }
 
@@ -47,6 +54,10 @@ namespace MusicWithoutBorders.EditorTools
         {
             AddStrings(roots);
             PlacePanels(roots);
+            // the grey placeholder lines on each stand sit under the real text and fight with it: hide them, keep the button blocks
+            foreach (var room in roots.Values)
+                foreach (var r in room.GetComponentsInChildren<Renderer>(true))
+                    if (r.name.Contains("_Panel_Line")) r.enabled = false;
             if (roots.TryGetValue("Hall_Stage_Foyer", out var hallRoot) && roots.TryGetValue("Room_Korea", out var korea)) EunggoAttach(hallRoot.transform, korea.transform);
             var mat = ShellMaterial();
             if (roots.TryGetValue("Room_Korea", out var kr)) Shell(kr.transform, kr.transform, mat, "KR");
@@ -203,6 +214,30 @@ namespace MusicWithoutBorders.EditorTools
             attach.SetPositionAndRotation(new Vector3(p.x, padTop + lift + 0.01f, p.z), h.rotation);
         }
 
+        // ---------- hall archways: the arch tops end at 3.7 m but the hall ceiling is at 5 m, so fill the wall above each one
+        static void ArchInfill(Transform hall)
+        {
+            var post = Find(hall, "Hall_Arch_E_Post1") ?? Find(hall, "Hall_Arch_E_Post-1");
+            var wall = post && post.GetComponent<Renderer>() ? post.GetComponent<Renderer>().sharedMaterial : null;
+            var ceil = Find(hall, "Hall_Ceiling");
+            float top = ceil && ceil.GetComponent<Renderer>() ? ceil.GetComponent<Renderer>().bounds.min.y + 0.02f : 5.0f;
+            var holder = new GameObject("Hall_ArchInfills").transform;   // world-aligned holder: the Hall node is rotated (FBX z-up)
+            holder.SetParent(Find(hall, "Hall") ?? hall, true);
+            foreach (var key in new[] { "E", "N", "W", "S" })
+            {
+                var archTop = Find(hall, "Hall_Arch_" + key + "_Top");
+                var arch = Find(hall, "Hall_Arch_" + key);
+                if (!archTop || !arch || !archTop.GetComponent<Renderer>()) continue;
+                var ab = archTop.GetComponent<Renderer>().bounds;
+                float bottom = ab.max.y - 0.02f;
+                var n = arch.position; n.y = 0; n.Normalize();
+                var centre = n * 7.15f + Vector3.up * (bottom + top) / 2f;
+                bool alongX = Mathf.Abs(n.x) > Mathf.Abs(n.z);
+                var size = alongX ? new Vector3(0.5f, top - bottom, 3.9f) : new Vector3(3.9f, top - bottom, 0.5f);
+                Box(holder, "Hall_Arch_" + key + "_Infill", centre, size, wall);
+            }
+        }
+
         static Transform Find(Transform root, string name) =>
             root.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
 
@@ -255,7 +290,7 @@ namespace MusicWithoutBorders.EditorTools
             float lintelTop = Find(kz, "KZ_DoorLintel") ? Find(kz, "KZ_DoorLintel").GetComponent<Renderer>().bounds.max.y : 2.18f;
             var parent = new GameObject("Corridor_W_YurtConnector").transform;
             parent.SetParent(Find(hall, "Hall") ?? hall, true);
-            Box(parent, "Corridor_W_ExtFloor", new Vector3(cx, fb.center.y, 0), new Vector3(len, fb.size.y, outer * 2f), floorM);
+            Box(parent, "Corridor_W_ExtFloor", new Vector3(cx, fb.center.y - 0.004f, 0), new Vector3(len, fb.size.y, outer * 2f), floorM);
             Box(parent, "Corridor_W_ExtCeil", new Vector3(cx, cb.center.y, 0), new Vector3(len, cb.size.y, outer * 2f), wall);
             Box(parent, "Corridor_W_ExtWall1", new Vector3(cx, wb.center.y, (inner + outer) / 2f), new Vector3(len, wb.size.y, outer - inner), wall);
             Box(parent, "Corridor_W_ExtWall-1", new Vector3(cx, wb.center.y, -(inner + outer) / 2f), new Vector3(len, wb.size.y, outer - inner), wall);

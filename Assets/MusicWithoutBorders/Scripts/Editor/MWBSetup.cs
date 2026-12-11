@@ -612,7 +612,7 @@ namespace MusicWithoutBorders.EditorTools
             var banner = new GameObject("FinaleBanner");
             banner.transform.SetParent(hall, false);
             WorldText(banner.transform, "Title", "MUSIC WITHOUT BORDERS", stageCentre + Vector3.up * 3.7f + toFoyer * 2.2f, rot, new Vector2(5f, 0.6f), 110, FontStyle.Bold, Color.white);
-            WorldText(banner.transform, "Cousins", "Cousins across borders:  zithers  geomungo ↔ đàn tranh   ·   long-necked lutes  dombra ↔ đàn nguyệt   ·   bowed strings  kobyz ↔ haegeum",
+            WorldText(banner.transform, "Cousins", "Alike across borders:  zithers  geomungo ↔ đàn tranh   ·   long-necked lutes  dombra ↔ đàn nguyệt   ·   bowed strings  kobyz ↔ haegeum",
                 stageCentre + Vector3.up * 3.25f + toFoyer * 2.2f, rot, new Vector2(5f, 0.3f), 44, FontStyle.Normal, new Color(1f, 0.85f, 0.6f));
             band.finaleBanner = banner;
             // floating labels over the stage: turn to whoever looks, so they never read mirrored from the side rooms

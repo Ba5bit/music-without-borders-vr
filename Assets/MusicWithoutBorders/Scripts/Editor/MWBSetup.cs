@@ -101,23 +101,24 @@ namespace MusicWithoutBorders.EditorTools
                         "Android Build Support isn't installed for this Unity version. Add it in Unity Hub > Installs > (your editor) > Add modules > Android Build Support (with OpenJDK and SDK & NDK), then run step 3 again.", "OK");
             }
             AssetDatabase.SaveAssets();
+            EnsureModelsUseUrp();
             Debug.Log("[MWB] Quest settings applied. Open Edit > Project Settings > XR Plug-in Management > Project Validation and press 'Fix All' if anything is listed. Next: 4. Build Museum Scene.");
         }
 
         static void EnableOpenXR(BuildTargetGroup group)
         {
-            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out XRGeneralSettingsPerBuildTarget perTarget) || perTarget == null)
+            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.settingsKey, out XRGeneralSettingsPerBuildTarget perTarget) || perTarget == null)
             {
                 perTarget = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
                 Directory.CreateDirectory("Assets/XR");
                 AssetDatabase.CreateAsset(perTarget, "Assets/XR/XRGeneralSettingsPerBuildTarget.asset");
-                EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, perTarget, true);
+                EditorBuildSettings.AddConfigObject(XRGeneralSettings.settingsKey, perTarget, true);
             }
             if (!perTarget.HasSettingsForBuildTarget(group)) perTarget.CreateDefaultSettingsForBuildTarget(group);
             if (!perTarget.HasManagerSettingsForBuildTarget(group)) perTarget.CreateDefaultManagerSettingsForBuildTarget(group);
             var gs = perTarget.SettingsForBuildTarget(group);
             gs.InitManagerOnStart = true;
-            XRPackageMetadataStore.AssignLoader(gs.AssignedSettings, "UnityEngine.XR.OpenXR.OpenXRLoader", group);
+            XRPackageMetadataStore.AssignLoader(gs.Manager, "UnityEngine.XR.OpenXR.OpenXRLoader", group);
 
             var oxr = OpenXRSettings.GetSettingsForBuildTargetGroup(group);
             if (oxr == null) return;
@@ -130,6 +131,38 @@ namespace MusicWithoutBorders.EditorTools
                     f.enabled = true;
             }
             EditorUtility.SetDirty(oxr);
+        }
+
+        /// <summary>FBX files imported before URP was active get built-in Standard materials (pink in URP). Reimport those.</summary>
+        static void EnsureModelsUseUrp()
+        {
+            if (!(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset)) return;
+            // Keep extracted materials: deleting them breaks references in edited scenes.
+            foreach (var guid in AssetDatabase.FindAssets("t:Model", new[] { Models }))
+            {
+                var path = AssetDatabase.GUIDToAssetPath(guid);
+                if (AssetImporter.GetAtPath(path) is ModelImporter imp &&
+                    (imp.materialLocation != ModelImporterMaterialLocation.InPrefab || imp.materialSearch != ModelImporterMaterialSearch.Local || !imp.bakeAxisConversion))
+                {
+                    imp.materialLocation = ModelImporterMaterialLocation.InPrefab;
+                    imp.materialSearch = ModelImporterMaterialSearch.Local;
+                    imp.bakeAxisConversion = true;
+                    imp.SaveAndReimport();
+                    continue;
+                }
+                bool stale = AssetDatabase.LoadAllAssetsAtPath(path).OfType<Material>()
+                    .Any(m => m.shader == null || !m.shader.name.StartsWith("Universal Render Pipeline"));
+                if (stale) AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate);
+            }
+        }
+
+        /// <summary>Imports TextMesh Pro Essential Resources (needed by the panels and titles) if they're missing.</summary>
+        static void EnsureTmpEssentials()
+        {
+            if (AssetDatabase.FindAssets("\"TMP Settings\"").Length > 0) return;
+            var pkg = Path.GetFullPath("Packages/com.unity.ugui/Package Resources/TMP Essential Resources.unitypackage");
+            if (File.Exists(pkg)) AssetDatabase.ImportPackage(pkg, false);
+            else Debug.LogWarning("[MWB] Import TMP Essential Resources from Window > TextMeshPro.");
         }
 
         static void EnsureUrpAsset()
@@ -198,18 +231,32 @@ namespace MusicWithoutBorders.EditorTools
         static readonly Dictionary<string, string> PreviewByPad = new Dictionary<string, string> { { "KR", "Stage_Eunggo" }, { "KZ", "Stage_Dombra" }, { "VN", "Stage_DanBau" } };
         static readonly Dictionary<string, string> RoleByPad = new Dictionary<string, string> { { "KR", "rhythm" }, { "KZ", "harmony" }, { "VN", "melody" } };
 
+        static bool silent;
+
+        /// <summary>Same as step 4 but answers every question itself: rebuilds the prefabs and overwrites the scene.</summary>
+        [MenuItem("Music Without Borders/4b. Rebuild Museum Scene (no questions)", priority = 4)]
+        public static void BuildSceneSilent()
+        {
+            silent = true;
+            try { BuildScene(); } finally { silent = false; }
+        }
+
+        static bool Ask(string msg, string ok, string cancel) => silent || EditorUtility.DisplayDialog("Music Without Borders", msg, ok, cancel);
+
         [MenuItem("Music Without Borders/4. Build Museum Scene", priority = 4)]
         public static void BuildScene()
         {
+            EnsureTmpEssentials();
+            EnsureModelsUseUrp();
             var rig = FindRigPrefab(out bool fullSetup);
-            if (rig == null && !EditorUtility.DisplayDialog("Music Without Borders", "XRI Starter Assets aren't imported yet (step 2), so the scene will have no XR rig. Continue anyway?", "Continue", "Cancel"))
+            if (rig == null && !Ask("XRI Starter Assets aren't imported yet (step 2), so the scene will have no XR rig. Continue anyway?", "Continue", "Cancel"))
                 return;
             bool anyPrefab = RoomFiles.Any(r => File.Exists($"{PrefabDir}/{r}.prefab"));
-            bool rebuild = !anyPrefab || EditorUtility.DisplayDialog("Music Without Borders",
+            bool rebuild = !anyPrefab || Ask(
                 "Room prefabs already exist in " + PrefabDir + ".\n\nRebuild them from the FBX files? This overwrites the room prefabs (do it after re-exporting from Blender). Choose 'Keep' to reuse your edited prefabs and only rebuild the scene.",
                 "Rebuild prefabs", "Keep prefabs");
-            if (File.Exists(ScenePath) && !EditorUtility.DisplayDialog("Music Without Borders", "Overwrite " + ScenePath + "?", "Overwrite", "Cancel")) return;
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
+            if (File.Exists(ScenePath) && !Ask("Overwrite " + ScenePath + "?", "Overwrite", "Cancel")) return;
+            if (!silent && !EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             Directory.CreateDirectory(PrefabDir);
             Directory.CreateDirectory(Path.GetDirectoryName(ScenePath));
@@ -229,7 +276,6 @@ namespace MusicWithoutBorders.EditorTools
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
                 PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 go.name = r;
-                go.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
                 roots[r] = go;
             }
             if (rebuild)
@@ -241,7 +287,11 @@ namespace MusicWithoutBorders.EditorTools
                 foreach (var go in all) SetupExhibits(go, interactableRoots);
                 foreach (var go in all) SetupEnvironment(go, interactableRoots);
                 foreach (var go in all) HideProxies(go);
+                foreach (var go in all) FixTransparentMaterials(go);
+                foreach (var go in all) MWBBlenderLook.Apply(go);
                 if (roots.TryGetValue("Hall_Stage_Foyer", out var hall)) SetupStageAndFoyer(hall);
+                // Preserve prefab GUIDs so other scenes keep their room references.
+                // All serialized behaviours have matching script filenames.
                 foreach (var kv in roots)
                     PrefabUtility.SaveAsPrefabAssetAndConnect(kv.Value, $"{PrefabDir}/{kv.Key}.prefab", InteractionMode.AutomatedAction);
             }
@@ -278,7 +328,8 @@ namespace MusicWithoutBorders.EditorTools
             {
                 var key = t.name.Substring(6);
                 if (!db.TryGetValue(key, out var rec)) continue;
-                var l = t.gameObject.GetComponent<Light>() ?? t.gameObject.AddComponent<Light>();
+                var l = t.gameObject.GetComponent<Light>();
+                if (l == null) l = t.gameObject.AddComponent<Light>();
                 l.color = new Color(rec.color[0], rec.color[1], rec.color[2]);
                 l.shadows = LightShadows.None;
                 switch (rec.type)
@@ -443,6 +494,62 @@ namespace MusicWithoutBorders.EditorTools
                 }
         }
 
+        // ---------- light beams, glass and water: FBX import makes them opaque, so swap in transparent URP materials
+        static readonly Dictionary<string, Material> transparentCache = new Dictionary<string, Material>();
+        static void FixTransparentMaterials(GameObject room)
+        {
+            foreach (var r in room.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                var mats = r.sharedMaterials;
+                bool changed = false;
+                for (int i = 0; i < mats.Length; i++)
+                {
+                    var m = mats[i];
+                    if (m == null) continue;
+                    var key = m.name.Replace(" (Instance)", "");
+                    key = key.Substring(key.LastIndexOf('-') + 1); // "Room_X-beam_sun" when materials were named model-material
+                    float alpha; bool unlit;
+                    if (key.StartsWith("beam_")) { alpha = key == "beam_sun" ? 0.10f : 0.16f; unlit = true; }
+                    else if (key == "glass") { alpha = 0.12f; unlit = false; }
+                    else if (key == "water") { alpha = 0.55f; unlit = false; }
+                    else continue;
+                    if (!transparentCache.TryGetValue(key, out var t) || t == null)
+                    {
+                        var dir = Root + "/Materials";
+                        Directory.CreateDirectory(dir);
+                        var path = $"{dir}/{key}_Transparent.mat";
+                        t = AssetDatabase.LoadAssetAtPath<Material>(path);
+                        if (t == null)
+                        {
+                            t = new Material(Shader.Find(unlit ? "Universal Render Pipeline/Unlit" : "Universal Render Pipeline/Lit"));
+                            AssetDatabase.CreateAsset(t, path);
+                        }
+                        var c = m.HasProperty("_BaseColor") ? m.GetColor("_BaseColor") : m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white;
+                        c.a = alpha;
+                        t.SetColor("_BaseColor", c);
+                        t.SetFloat("_Surface", 1f);
+                        t.SetFloat("_Blend", 0f);
+                        t.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+                        t.SetFloat("_DstBlend", (float)(unlit ? UnityEngine.Rendering.BlendMode.One : UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha));
+                        t.SetFloat("_ZWrite", 0f);
+                        t.SetFloat("_Cull", unlit ? 0f : 2f);
+                        if (!unlit) t.SetFloat("_Smoothness", 0.9f);
+                        t.SetOverrideTag("RenderType", "Transparent");
+                        t.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                        t.renderQueue = (int)RenderQueue.Transparent;
+                        EditorUtility.SetDirty(t);
+                        transparentCache[key] = t;
+                    }
+                    mats[i] = t; changed = true;
+                }
+                if (changed)
+                {
+                    r.sharedMaterials = mats;
+                    r.shadowCastingMode = ShadowCastingMode.Off;
+                }
+            }
+        }
+
         // ---------- stage pads, finale, foyer title
         static void SetupStageAndFoyer(GameObject hallRoot)
         {
@@ -535,7 +642,11 @@ namespace MusicWithoutBorders.EditorTools
             t.text = s; t.fontSize = fontSize; t.fontStyle = style; t.color = c;
             t.alignment = TextAnchor.MiddleCenter;
             t.horizontalOverflow = HorizontalWrapMode.Wrap;
-            t.verticalOverflow = VerticalWrapMode.Overflow;
+            // Shrink long labels to fit their box instead of spilling onto the line below.
+            t.verticalOverflow = VerticalWrapMode.Truncate;
+            t.resizeTextForBestFit = true;
+            t.resizeTextMinSize = Mathf.Max(8, fontSize / 4);
+            t.resizeTextMaxSize = fontSize;
             t.raycastTarget = false;
             return t;
         }
@@ -685,13 +796,15 @@ namespace MusicWithoutBorders.EditorTools
             var mi = (ModelImporter)assetImporter;
             mi.globalScale = 1f;
             mi.useFileScale = true;
+            mi.bakeAxisConversion = true; // Blender Z-up -> Unity Y-up without rotating the room roots
             mi.generateSecondaryUV = true;
             mi.importCameras = false;
             mi.importLights = false;
             mi.importAnimation = false;
             mi.animationType = ModelImporterAnimationType.None;
             mi.materialImportMode = ModelImporterMaterialImportMode.ImportViaMaterialDescription;
-            mi.materialSearch = ModelImporterMaterialSearch.Everywhere;
+            mi.materialSearch = ModelImporterMaterialSearch.Local;
+            mi.materialLocation = ModelImporterMaterialLocation.InPrefab; // URP Lit materials embedded in the FBX
         }
     }
 }

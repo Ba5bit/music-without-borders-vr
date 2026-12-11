@@ -42,3 +42,7 @@ __pycache__/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Built by "Music Without Borders > 4. Build Museum Scene"
+/Assets/MusicWithoutBorders/Generated/
+/Assets/MusicWithoutBorders/Generated.meta

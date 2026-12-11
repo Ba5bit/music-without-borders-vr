@@ -1,7 +1,7 @@
 """Illustrations for the story screens and posters of the Unity museum, drawn in code (no downloaded images).
 Usage: python make_pictures.py <Assets/MusicWithoutBorders>     needs numpy, scipy, pillow
 Writes Resources/Stories/*.png (16:10 slides) and Textures/P_*.png (posters, map, folding screen).
-To use a real photo instead of a drawing, replace the PNG with the same name."""
+The story slides now use real photos (make_story_photos.py), so their drawings are made only when named: ... make_pictures.py <Assets> KZ_1"""
 import sys, os, math
 import numpy as np
 from scipy.ndimage import gaussian_filter, gaussian_filter1d
@@ -651,4 +651,4 @@ def krscreen():
 
 ALL = dict(KZ_1=KZ_1, KZ_2=KZ_2, KZ_3=KZ_3, KZ_4=KZ_4, KZ_5=KZ_5, KR_1=KR_1, KR_2=KR_2, KR_3=KR_3, KR_4=KR_4, KR_5=KR_5, VN_1=VN_1, VN_2=VN_2, VN_3=VN_3, VN_4=VN_4, VN_5=VN_5, posters=posters, map=worldmap, screen=krscreen)
 for k, f in ALL.items():
-    if not ONLY or k in ONLY: f()
+    if k in ONLY or (not ONLY and k[:3] not in ("KZ_", "KR_", "VN_")): f()

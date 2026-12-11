@@ -8,20 +8,25 @@ namespace MusicWithoutBorders
 {
     /// <summary>
     /// A story screen: a slideshow about the music of one country. Point and pull the trigger on the arrows, or let it run.
-    /// Texts come from Resources/Stories/stories.json, pictures from Resources/Stories/&lt;image&gt; (swap a picture by replacing the file).
+    /// Texts come from Resources/Stories/stories.json, photos from Resources/Stories/&lt;image&gt;
+    /// (swap one by replacing the file, and change its credit in stories.json and Docs/PHOTO_CREDITS.md).
     /// </summary>
     public class StoryKiosk : MonoBehaviour
     {
-        [Serializable] public class Slide { public string title, body, image; }
+        [Serializable] public class Slide { public string title, body, image, photo, source; }
         [Serializable] public class Story { public string country, title, subtitle; public Slide[] slides; }
         [Serializable] class Db { public Story[] stories; }
+
+        static float _watched = -10f;
+        /// <summary>The visitor is in front of a story that is open (other floating panels keep out of the way).</summary>
+        public static bool Watching => Mathf.Abs(Time.time - _watched) < 0.3f;
 
         public string country = "KZ";
         public Vector2 size = new Vector2(1.7f, 1.04f);
         [Tooltip("Seconds per slide when it runs by itself")] public float secondsPerSlide = 11f;
 
         Story _story; Color _accent;
-        RectTransform _rt, _textBox; Image _picA, _picB; CanvasGroup _textGroup, _cover, _controls; Text _title, _body, _count; UiButton _auto; Image _bar;
+        RectTransform _rt, _textBox; Image _picA, _picB, _shade; CanvasGroup _textGroup, _cover, _controls; Text _title, _body, _count, _credit; UiButton _auto; Image _bar;
         readonly List<Image> _dots = new List<Image>();
         int _at = -1; float _since, _fade = 1f; bool _running; float _W, _H;
 
@@ -51,6 +56,7 @@ namespace MusicWithoutBorders
             _picA = Ui.Picture(bg.rectTransform, new Rect(0, py, W, ph), null, Color.white, "PicA"); _picB = Ui.Picture(bg.rectTransform, new Rect(0, py, W, ph), null, Color.white, "PicB");
             Ui.Picture(_rt, new Rect(0, H * 0.36f, W, H * 0.64f), Ui.Fade, new Color(0.02f, 0.015f, 0.03f, 0.97f));
 
+            _shade = Ui.Picture(_rt, new Rect(0, H * 0.5f, W, H * 0.5f), Ui.Fade, new Color(0.02f, 0.015f, 0.03f, 0f)); // a second shade while there is text, so it reads on bright photos
             _textBox = Ui.Place(_rt, "Text", new Rect(0, 0, W, H)); _textGroup = _textBox.gameObject.AddComponent<CanvasGroup>(); _textGroup.blocksRaycasts = false;
             Ui.Panel(_textBox, new Rect(52, H - 262, 6, 46), _accent, 3);
             _title = Ui.Label(_textBox, "", 46, new Rect(74, H - 270, W - 140, 62), Ui.Paper, TextAnchor.MiddleLeft, FontStyle.Bold, true);
@@ -63,6 +69,8 @@ namespace MusicWithoutBorders
             _auto = Ui.Button(ctl, new Rect(52, H - 82, 62, 62), null, "pause", Ui.Ink2, () => { _running = !_running; }, 18, 31);
             _count = Ui.Label(ctl, "", 20, new Rect(W - 330, H - 82, 136, 62), Ui.Grey, TextAnchor.MiddleRight);
             for (int i = 0; i < _story.slides.Length; i++) _dots.Add(Ui.Picture(ctl, new Rect(140 + i * 30, H - 59, 16, 16), Ui.Circle, Ui.Grey));
+            Ui.Panel(ctl, new Rect(0, 0, W, 36), new Color(0.02f, 0.015f, 0.03f, 0.85f), 0);
+            _credit = Ui.Label(ctl, "", 19, new Rect(20, 0, W - 40, 36), new Color(0.86f, 0.84f, 0.82f), TextAnchor.MiddleLeft, FontStyle.Normal, true);
             Ui.Panel(_rt, new Rect(0, H - 6, W, 6), new Color(1, 1, 1, 0.12f), 0); _bar = Ui.Panel(_rt, new Rect(0, H - 6, W, 6), _accent, 0); _bar.rectTransform.pivot = new Vector2(0, 0.5f); _bar.rectTransform.anchoredPosition = new Vector2(0, -H + 3);
 
             // cover
@@ -81,6 +89,12 @@ namespace MusicWithoutBorders
             im.sprite = Pic(_story.slides[i].image); im.color = im.sprite ? Color.white : new Color(_accent.r * 0.3f, _accent.g * 0.3f, _accent.b * 0.3f, 1f);
         }
 
+        static string Credit(Slide s)
+        {
+            string p = string.IsNullOrEmpty(s.photo) ? "" : "Photo: " + s.photo, t = string.IsNullOrEmpty(s.source) ? "" : "Story: " + s.source;
+            return p + (p != "" && t != "" ? "     " : "") + t;
+        }
+
         void Open() { Sfx.Play("open", 0.5f); _running = true; _cover.blocksRaycasts = false; _controls.blocksRaycasts = true; _at = -1; Go(0); }
 
         void Close() { _running = false; _at = -1; _since = 0; _cover.blocksRaycasts = true; _controls.blocksRaycasts = false; Swap(0); }
@@ -89,7 +103,7 @@ namespace MusicWithoutBorders
         {
             i = Mathf.Clamp(i, 0, _story.slides.Length - 1); if (i == _at) return;
             _at = i; _since = 0f;
-            var s = _story.slides[i]; _title.text = s.title; _body.text = s.body; _textGroup.alpha = 0;
+            var s = _story.slides[i]; _title.text = s.title; _body.text = s.body; _credit.text = Credit(s); _textGroup.alpha = 0;
             _count.text = (i + 1) + " / " + _story.slides.Length;
             Swap(i);
             if (i == _story.slides.Length - 1) MuseumGame.RaiseStory(country);
@@ -110,6 +124,8 @@ namespace MusicWithoutBorders
             _textGroup.alpha = Mathf.MoveTowards(_textGroup.alpha, open && _fade > 0.3f ? 1 : 0, Time.deltaTime * 2.2f);
             _textBox.anchoredPosition = new Vector2(_W / 2, -_H / 2 - 22f * (1f - Ui.OutCubic(_textGroup.alpha)));
 
+            _shade.color = new Color(0.02f, 0.015f, 0.03f, 0.92f * _controls.alpha);
+
             // cross-fade, with a slow push in on the picture
             _fade = Mathf.MoveTowards(_fade, 1f, Time.deltaTime / 0.9f); float f = Ui.Smooth(_fade);
             var c = _picB.color; c.a = f; _picB.color = c;
@@ -122,6 +138,7 @@ namespace MusicWithoutBorders
             if (open)
             {
                 var cam = Camera.main; bool near = cam && Vector3.Distance(cam.transform.position, transform.position) < 5f;
+                if (near) _watched = Time.time;
                 if (_running && near) _since += Time.deltaTime;
                 if (_since >= secondsPerSlide) { if (_at < _story.slides.Length - 1) Go(_at + 1); else _running = false; }
             }

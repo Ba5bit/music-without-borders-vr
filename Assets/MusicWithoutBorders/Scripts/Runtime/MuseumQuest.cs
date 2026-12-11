@@ -180,7 +180,7 @@ namespace MusicWithoutBorders
 
             // tracker: eases after the head, up and to the left
             var f = Vector3.ProjectOnPlane(h.forward, Vector3.up); if (f.sqrMagnitude > 0.02f) _dir = _dir == Vector3.zero ? f.normalized : Vector3.Slerp(_dir, f.normalized, Ui.Damp(3.5f));
-            bool show = Time.time > _ready && !_open;
+            bool show = Time.time > _ready && !_open && !StoryKiosk.Watching;
             _trackGroup.alpha = Mathf.MoveTowards(_trackGroup.alpha, show ? 1 : 0, Time.deltaTime * 2.5f);
             var p = h.position + Quaternion.Euler(0, -26f, 0) * _dir * 1.15f + Vector3.up * 0.34f;
             _track.SetPositionAndRotation(p, Quaternion.LookRotation(p - h.position, Vector3.up));

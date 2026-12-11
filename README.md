@@ -69,7 +69,7 @@ Hall centre is the origin; Korea north, Kazakhstan west, Vietnam east, foyer sou
 | Playing | `InstrumentPlayer`: point along an instrument and pull the trigger (left click on desktop) → D E F# A B D'; hold and sweep to strum; bell and drum are struck |
 | Button prompts | `Prompts` + `PromptSpot`: what to press, shown only near an exhibit, pad, story screen or the stage desk |
 | To-do list | `MuseumQuest`: music passport with six tasks and a stamp per country (left **Y**, or **B** on desktop) |
-| Story screens | `StoryKiosk`: one slideshow per country. Texts in `Resources/Stories/stories.json`, pictures next to it (drawn by `Blender/scripts/make_pictures.py`; replace a PNG to use a photo) |
+| Story screens | `StoryKiosk`: one slideshow per country. Texts in `Resources/Stories/stories.json`, real photos next to it (made by `Blender/scripts/make_story_photos.py`; credits and sources in `Docs/PHOTO_CREDITS.md`) |
 | Stage desk | `StageConsole`: play / pause / restart the band, mute an instrument or send it home |
 | Look of the rooms | Editor scripts `MWBDecor*` (objects, ceilings, textures) and `MWBLighting` (lights, reflection probes, light bake). *4b. Rebuild Museum Scene* runs them all; hand edits in the scene are replaced by a rebuild, so put lasting changes in the scripts |
 | Sound | `ExhibitAudio` on each exhibit (3D audio from the object) |

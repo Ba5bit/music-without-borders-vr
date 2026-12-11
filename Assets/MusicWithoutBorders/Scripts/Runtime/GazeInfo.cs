@@ -7,7 +7,7 @@ namespace MusicWithoutBorders
     /// <summary>
     /// On the head camera. Look at an exhibit for a moment (a ring fills in the middle of the view) and its
     /// info card appears in front of you: title, story, a music player (play, pause, stop, replay) and, for a room's
-    /// hero, "Send to the stage". The card stays put while you read or press buttons (point the controller ray at it),
+    /// hero, "Send to the stage". The card always faces you, comes along when you walk, and holds still while you read or press buttons,
     /// and fades away when you look elsewhere for a couple of seconds, walk off, or press ×.
     /// </summary>
     public class GazeInfo : MonoBehaviour
@@ -78,7 +78,13 @@ namespace MusicWithoutBorders
                 _lookAway = keep ? 0f : _lookAway + Time.deltaTime;
                 float walked = Vector3.Distance(head.position, _shown.WorldBounds().center);
                 if (_lookAway > hideAfterLookingAway || walked > maxDistance + 1f) Hide();
-                else if (toCard.magnitude > cardDistance * 2.2f) Place(true); // walked away from the card: bring it along
+                else
+                {
+                    // walked away from the card, right up to it, or to where it covers the instrument: bring it back to a comfortable distance
+                    if (toCard.magnitude > cardDistance * 1.5f || toCard.magnitude < cardDistance * 0.55f || Vector3.Angle(toCard, Spot() - head.position) > 18f) _follow = true;
+                    if (_follow) _follow = !Place(true);
+                    Face(head.position, Ui.Damp(10f));
+                }
             }
             _cardAlpha = Mathf.MoveTowards(_cardAlpha, _shown ? 1f : 0f, Time.deltaTime * 4f);
             if (_card)
@@ -156,7 +162,7 @@ namespace MusicWithoutBorders
             Fill(e);
             _card.SetActive(true);
             _cardAlpha = 0f;
-            Place(false);
+            _follow = false; Place(false);
             Sfx.Play("open", 0.4f);
             MuseumGame.RaiseCard(e);
         }
@@ -169,7 +175,7 @@ namespace MusicWithoutBorders
         }
 
         /// <summary>Card at eye level beside the exhibit, so the instrument stays free to look at and to play.</summary>
-        void Place(bool smooth)
+        Vector3 Spot()
         {
             var head = _cam.transform;
             var flat = head.forward;
@@ -185,14 +191,25 @@ namespace MusicWithoutBorders
             flat.y = 0;
             if (flat.sqrMagnitude < 1e-4f) { flat = head.up; flat.y = 0; }
             var dir = Quaternion.AngleAxis(side, Vector3.up) * flat.normalized;
-            var pos = head.position + dir * cardDistance + Vector3.down * 0.07f;
-            var rot = Quaternion.LookRotation(pos - head.position, Vector3.up);
-            if (smooth)
-            {
-                _card.transform.position = Vector3.Lerp(_card.transform.position, pos, Time.deltaTime * 3f);
-                _card.transform.rotation = Quaternion.Slerp(_card.transform.rotation, rot, Time.deltaTime * 3f);
-            }
-            else _card.transform.SetPositionAndRotation(pos, rot);
+            return head.position + dir * cardDistance + Vector3.down * 0.07f;
+        }
+
+        /// <summary>Puts the card in its spot, at once or gliding there. True once it is there.</summary>
+        bool Place(bool smooth)
+        {
+            var pos = Spot();
+            _card.transform.position = smooth ? Vector3.Lerp(_card.transform.position, pos, Ui.Damp(5f)) : pos;
+            if (!smooth) Face(_cam.transform.position, 1f);
+            return Vector3.Distance(_card.transform.position, pos) < 0.04f;
+        }
+
+        bool _follow;
+
+        /// <summary>Turns the card straight at the visitor, upright.</summary>
+        void Face(Vector3 eyes, float k)
+        {
+            var t = _card.transform; var d = t.position - eyes; if (new Vector2(d.x, d.z).sqrMagnitude < 0.01f) return;
+            t.rotation = Quaternion.Slerp(t.rotation, Quaternion.LookRotation(d, Vector3.up), k);
         }
 
         const float W = 520f, H = 430f; // canvas px; 1 px = 1 mm

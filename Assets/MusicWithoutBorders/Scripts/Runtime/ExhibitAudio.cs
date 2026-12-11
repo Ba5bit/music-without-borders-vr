@@ -1,3 +1,4 @@
+using System;
 using UnityEngine;
 using UnityEngine.XR;
 
@@ -21,6 +22,9 @@ namespace MusicWithoutBorders
         [Tooltip("Optional one-shot used when strings / drum heads are touched. Pitched per zone.")]
         public AudioClip noteClip;
         [Range(0, 1)] public float volume = 0.9f;
+
+        /// <summary>Raised whenever an instrument sounds because the visitor played it.</summary>
+        public static event Action<ExhibitAudio> Played;
 
         AudioSource _src;
         AudioSource _perf;
@@ -48,6 +52,7 @@ namespace MusicWithoutBorders
         public void PlayNote(float semitones, float velocity = 1f)
         {
             float ratio = Mathf.Pow(2f, semitones / 12f);
+            Played?.Invoke(this);
             if (noteClip != null)
             {
                 Source.pitch = ratio;
@@ -71,6 +76,7 @@ namespace MusicWithoutBorders
         public void PlayNoteHz(float hz)
         {
             if (noteClip != null) { PlayNote(12f * Mathf.Log(hz / baseHz, 2f)); return; }
+            Played?.Invoke(this);
             Source.pitch = 1f;
             Source.PlayOneShot(ProceduralAudio.Note(voice, hz), volume);
         }
@@ -81,13 +87,44 @@ namespace MusicWithoutBorders
             else PlayNote(0f);
         }
 
+        // ------------------------------------------------------------------ the longer performance, with play / pause / stop / replay
+        static ExhibitAudio _playing;
+        bool _paused;
+
+        /// <summary>A performance is loaded: playing, or paused part-way.</summary>
+        public bool PerformanceActive => _perf && (_perf.isPlaying || _paused);
+        public bool PerformancePlaying => _perf && _perf.isPlaying;
+        /// <summary>0..1 through the performance.</summary>
+        public float PerformanceProgress => _perf && _perf.clip ? Mathf.Clamp01(_perf.time / _perf.clip.length) : 0f;
+        public float PerformanceLength => _perf && _perf.clip ? _perf.clip.length : 0f;
+
+        /// <summary>Play, pause or resume. Only one performance plays at a time in the museum.</summary>
         public void TogglePerformance()
         {
-            if (_perf.isPlaying) { _perf.Stop(); return; }
-            _perf.clip = performance != null ? performance : ProceduralAudio.Phrase(voice, baseHz, name.GetHashCode() & 0xffff);
-            _perf.volume = volume;
-            _perf.Play();
+            if (_perf.isPlaying) { _perf.Pause(); _paused = true; return; }
+            if (_paused) { _paused = false; Solo(); _perf.UnPause(); return; }
+            ReplayPerformance();
         }
+
+        public void ReplayPerformance()
+        {
+            Solo(); _paused = false;
+            _perf.clip = performance != null ? performance : ProceduralAudio.Phrase(voice, baseHz, name.GetHashCode() & 0xffff);
+            _perf.volume = volume; _perf.time = 0f;
+            _perf.Play();
+            Played?.Invoke(this);
+        }
+
+        /// <summary>Stops the performance and any note still ringing.</summary>
+        public void StopAll()
+        {
+            _paused = false;
+            if (_perf) { _perf.Stop(); _perf.time = 0f; }
+            Source.Stop();
+            if (_playing == this) _playing = null;
+        }
+
+        void Solo() { if (_playing && _playing != this) _playing.StopAll(); _playing = this; }
 
         public static void Haptic(bool left, float amplitude = 0.5f, float seconds = 0.08f)
         {

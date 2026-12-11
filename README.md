@@ -5,7 +5,7 @@ A small Unity VR museum: a central hall with the **Build a Band** stage, three c
 
 | Room | Hero (goes to the stage) | Exhibits | Historic sound object |
 | --- | --- | --- | --- |
-| Kazakhstan (west, teal pad, harmony) | Dombra | Kobyz, Sybyzgy | Korkyt Ata memorial (wave hand → wind drone) |
+| Kazakhstan (west, teal pad, harmony) | Dombra | Kobyz, Sybyzgy | |
 | Korea (north, red pad, rhythm) | **Eunggo** drum (lift it off its tiger frame) | **Geomungo**, **Haegeum** | Divine Bell of King Seongdeok (pull the log) |
 | Vietnam (east, violet pad, melody) | Đàn bầu | Đàn tranh, Đàn nguyệt, Đàn nhị | Đông Sơn bronze drum (strike the star) |
 
@@ -62,10 +62,16 @@ Hall centre is the origin; Korea north, Kazakhstan west, Vietnam east, foyer sou
 | Hero instruments | `XRGrabInteractable` + `HeroInstrument` (dropped somewhere else → falls, returns to its plinth after 10 s) + `MuseumInstrument` (pad id) |
 | Side exhibits ("inspect") | `XRGrabInteractable` + `InspectReturn` (glides back to its vitrine when released) |
 | Strings / drum heads | trigger colliders on the separate mesh parts + `TouchZone` → note + haptic pulse, louder when you hit harder |
-| Historic objects | `XRSimpleInteractable` + `StrikeInteractable` (bell log swings; Korkyt Ata plays when you wave over it) |
+| Historic objects | `XRSimpleInteractable` + `StrikeInteractable` (the bell log swings back and hits the bell) |
 | Stage pads | `PadSocket` (an `XRSocketInteractor` that only accepts its own instrument; the ring blinks for a wrong one) |
 | Build a Band | `StageBand`: 3 looping stems started with `PlayScheduled` on one clock, faded in per pad; all 3 → finale banner + "cousins" panel + hall lights rise |
-| Info panels | `InfoPanel`: world-space canvas built at runtime: title, native script, origin, ≤60 words, ▶ Sound, ▶ Performance, and 6 note buttons (D E F# A B D') to play a simple tune |
+| Info cards | `GazeInfo`: look at an exhibit for a moment → a card opens beside it with its story and a music player (play / pause, stop, from the start) |
+| Playing | `InstrumentPlayer`: point along an instrument and pull the trigger (left click on desktop) → D E F# A B D'; hold and sweep to strum; bell and drum are struck |
+| Button prompts | `Prompts` + `PromptSpot`: what to press, shown only near an exhibit, pad, story screen or the stage desk |
+| To-do list | `MuseumQuest`: music passport with six tasks and a stamp per country (left **Y**, or **B** on desktop) |
+| Story screens | `StoryKiosk`: one slideshow per country. Texts in `Resources/Stories/stories.json`, pictures next to it (drawn by `Blender/scripts/make_pictures.py`; replace a PNG to use a photo) |
+| Stage desk | `StageConsole`: play / pause / restart the band, mute an instrument or send it home |
+| Look of the rooms | Editor scripts `MWBDecor*` (objects, ceilings, textures) and `MWBLighting` (lights, reflection probes, light bake). *4b. Rebuild Museum Scene* runs them all; hand edits in the scene are replaced by a rebuild, so put lasting changes in the scripts |
 | Sound | `ExhibitAudio` on each exhibit (3D audio from the object) |
 
 **Placeholder audio:** until real recordings exist, every exhibit and the stage use synthesised sounds in D major

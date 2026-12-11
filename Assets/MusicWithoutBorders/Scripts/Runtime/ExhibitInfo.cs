@@ -34,6 +34,14 @@ namespace MusicWithoutBorders
         Vector3 _anchorOffset;
         float _halfWidth;
         XRBaseInteractable _interactable;
+        StrikeInteractable _strike; bool _looked;
+        Transform _model; Vector3 _modelScale; float _nudge;
+
+        /// <summary>Set if this exhibit is struck (bell, bronze drum) rather than played note by note.</summary>
+        public StrikeInteractable Strike { get { if (!_looked) { _looked = true; _strike = GetComponentInChildren<StrikeInteractable>(true); } return _strike; } }
+
+        /// <summary>A little bounce when a note is played.</summary>
+        public void Nudge() { _nudge = 1f; }
         static Font _font;
 
         void OnEnable() { if (!All.Contains(this)) All.Add(this); }
@@ -43,6 +51,7 @@ namespace MusicWithoutBorders
         void Start()
         {
             _interactable = GetComponent<XRBaseInteractable>();
+            foreach (var t in GetComponentsInChildren<Transform>()) if (t != transform && t.name.EndsWith("_Model")) { _model = t; _modelScale = t.localScale; break; }
             var b = WorldBounds();
             // tag floats just above the exhibit, but never higher than eye level (bell, tall frames)
             float y = Mathf.Min(b.max.y + 0.16f, 1.95f);
@@ -82,7 +91,7 @@ namespace MusicWithoutBorders
             rt.localScale = Vector3.one / ppm;
 
             _title = Label(rt, Text.title, 52, FontStyle.Bold, new Vector2(0, 0.42f), new Vector2(1, 1), Color.white);
-            _hint = Label(rt, "look to learn more", 26, FontStyle.Italic, new Vector2(0, 0), new Vector2(1, 0.42f), new Color(1f, 0.85f, 0.6f));
+            _hint = Label(rt, "", 26, FontStyle.Italic, new Vector2(0, 0), new Vector2(1, 0.42f), new Color(1f, 0.85f, 0.6f));
         }
 
         static Text Label(RectTransform parent, string s, int size, FontStyle style, Vector2 min, Vector2 max, Color c)
@@ -105,6 +114,11 @@ namespace MusicWithoutBorders
 
         void LateUpdate()
         {
+            if (_model && _nudge > 0f)
+            {
+                _nudge = Mathf.MoveTowards(_nudge, 0f, Time.deltaTime * 3f);
+                _model.localScale = _modelScale * (1f + 0.025f * _nudge * Mathf.Sin(_nudge * 18f));
+            }
             if (!_tag) return;
             var cam = Camera.main;
             if (!cam) return;
@@ -124,7 +138,7 @@ namespace MusicWithoutBorders
             _tagGroup.alpha = Mathf.MoveTowards(_tagGroup.alpha, want, Time.deltaTime * 3f);
             float s = 1f + 0.12f * focus;
             _tag.localScale = Vector3.one / 500f * s;
-            if (_hint) _hint.text = focus > 0.01f && focus < 1f ? "keep looking…" : "look to learn more";
+            if (_hint) _hint.text = focus > 0.01f && focus < 1f ? "keep looking…" : "";
             if (_title) _title.color = Color.Lerp(Color.white, new Color(1f, 0.8f, 0.45f), focus);
         }
     }

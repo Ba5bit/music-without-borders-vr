@@ -21,6 +21,7 @@ namespace MusicWithoutBorders
             public AudioClip stem;
             [HideInInspector] public AudioSource source;
             [HideInInspector] public bool on;
+            [System.NonSerialized] public bool muted;
         }
 
         public List<Part> parts = new List<Part>
@@ -39,6 +40,32 @@ namespace MusicWithoutBorders
         readonly Dictionary<string, string> _labels = new Dictionary<string, string>();
         float[] _finaleBase;
         Coroutine _finaleCo;
+
+        /// <summary>The whole band is on hold (stage console).</summary>
+        public bool Paused { get; private set; }
+        public bool AnyOn => parts.Exists(p => p.on);
+
+        public void SetPaused(bool paused)
+        {
+            Paused = paused;
+            foreach (var p in parts) if (p.source) { if (paused) p.source.Pause(); else p.source.UnPause(); }
+        }
+
+        /// <summary>All parts again from the first bar, still locked together.</summary>
+        public void Restart()
+        {
+            Paused = false;
+            double t0 = AudioSettings.dspTime + 0.15;
+            foreach (var p in parts) if (p.source) { p.source.Stop(); p.source.time = 0f; p.source.PlayScheduled(t0); }
+        }
+
+        /// <summary>Mute or unmute one instrument that is standing on its pad.</summary>
+        public void SetMuted(string padId, bool muted)
+        {
+            var p = parts.Find(x => x.padId == padId); if (p == null) return;
+            p.muted = muted;
+            if (p.source) StartCoroutine(Fade(p.source, p.on && !muted ? stemVolume : 0f));
+        }
 
         IEnumerator Start()
         {
@@ -70,13 +97,16 @@ namespace MusicWithoutBorders
         {
             var p = parts.Find(x => x.padId == padId);
             if (p == null) return;
-            p.on = on;
+            p.on = on; p.muted = false;
+            MuseumGame.RaisePad(padId, on);
+            if (on && Paused) SetPaused(false);
             if (on && inst != null) _labels[padId] = inst.displayName + " — " + inst.country;
             else _labels.Remove(padId);
             if (p.source) StartCoroutine(Fade(p.source, on ? stemVolume : 0f));
             UpdateLabel();
             bool all = parts.TrueForAll(x => x.on);
             if (finaleBanner) finaleBanner.SetActive(all);
+            if (all) { Sfx.Play("fanfare", 0.6f); MuseumGame.Confetti(transform.position + Vector3.up * 2.4f, 110); }
             if (_finaleCo != null) StopCoroutine(_finaleCo);
             _finaleCo = StartCoroutine(FinaleLights(all ? 2.2f : 1f));
         }

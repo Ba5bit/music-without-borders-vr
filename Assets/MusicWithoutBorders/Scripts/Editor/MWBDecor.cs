@@ -34,7 +34,7 @@ namespace MusicWithoutBorders.EditorTools
                 {
                     if (!t) continue;
                     bool byHand = t.name.StartsWith("KZ_KorkytAta") || t.name.StartsWith("Hall_Bench") || (t.name.StartsWith("Hall_Arch_") && t.name.Contains("Strip"));
-                    bool replaced = t.name == "Hall_Ceiling" || t.name == "Stage_Edge" || t.name.StartsWith("KR_Rafter") || t.name.StartsWith("VN_Lantern") || Regex.IsMatch(t.name, @"^KZ_Carpet[1-9]");
+                    bool replaced = t.name == "Hall_Ceiling" || t.name == "Stage_Edge" || t.name.StartsWith("Foyer_Dot") || t.name.StartsWith("KR_Rafter") || t.name.StartsWith("VN_Lantern") || Regex.IsMatch(t.name, @"^KZ_Carpet[1-9]");
                     if (byHand || replaced) Object.DestroyImmediate(t.gameObject);
                     else if (t.name == "VN_Water") t.position += Vector3.down * 0.012f;
                     else if (Regex.IsMatch(t.name, @"^VN_Pad\d+$")) t.position += Vector3.down * 0.016f;

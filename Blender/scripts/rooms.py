@@ -529,10 +529,6 @@ def foyer(root):
     text("Foyer_Title", "MUSIC WITHOUT BORDERS", 0.32, (-W / 2 + 0.12, 0.0, 2.3), (math.pi / 2, 0, -math.pi / 2), tm, root, bold=True)
     text("Foyer_Sub", "Explore different cultures. Bring their sounds together.", 0.12, (-W / 2 + 0.12, 0.0, 1.85),
          (math.pi / 2, 0, -math.pi / 2), tm, root)
-    for i, key in enumerate(("KZ", "KR", "VN")):
-        c = PAD_COLORS[key]
-        cyl(f"Foyer_Dot{key}", 0.12, 0.03, (-W / 2 + 0.12, -0.6 + i * 0.6, 1.3), mat(f"dot_{key}", c, 0.5, emit=c, emit_strength=4), root,
-            rot=(0, math.pi / 2, 0), seg=32)
     use_col("Roof_Hall", bpy.data.collections["Rooms"])
     box("Foyer_Ceil", (W, D, 0.1), (0, 0, H + 0.05), wl, root)
     use_col("Rooms")

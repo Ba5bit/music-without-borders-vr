@@ -235,15 +235,14 @@ namespace MusicWithoutBorders
                 Ui.Panel(_cardRt, new Rect(194, 332, W - 232, 6), new Color(1, 1, 1, 0.15f), 3);
                 _bar = Ui.Panel(_cardRt, new Rect(194, 332, 6, 6), accent, 3);
                 _bar.rectTransform.pivot = new Vector2(0, 0.5f); _bar.rectTransform.anchoredPosition = new Vector2(194, -335);
-                Ui.Button(_cardRt, new Rect(18, 368, e.isHero ? 160 : 200, 44), "One note", "note", Ui.Ink2, () => audio.PlaySample(), 17);
             }
             if (e.isHero && !OnStage(e))
             {
                 var id = e.exhibitId;
-                Ui.Button(_cardRt, new Rect(188, 368, W - 206, 44), "Send to the stage", "play", new Color(accent.r * 0.62f, accent.g * 0.62f, accent.b * 0.62f, 1f), () => { HeroInstrument.SendToStage(id); Hide(); }, 18);
+                Ui.Button(_cardRt, new Rect(18, 368, W - 36, 44), "Send to the stage", "play", new Color(accent.r * 0.62f, accent.g * 0.62f, accent.b * 0.62f, 1f), () => { HeroInstrument.SendToStage(id); Hide(); }, 18);
             }
             else if (audio)
-                Ui.Label(_cardRt, (e.Strike ? "Point at it and " : "Point along it and ") + (MuseumGame.Desktop ? "click" : "pull the trigger") + (e.Strike ? " to ring it" : " to play"), 14, new Rect(230, 368, W - 250, 44), Ui.Grey, TextAnchor.MiddleRight, FontStyle.Italic);
+                Ui.Label(_cardRt, (e.Strike ? "Point at it and " : "Point along it and ") + (MuseumGame.Desktop ? "click" : "pull the trigger") + (e.Strike ? " to ring it" : " to play"), 14, new Rect(24, 368, W - 48, 44), Ui.Grey, TextAnchor.MiddleCenter, FontStyle.Italic);
         }
 
         void UpdatePlayer()

@@ -43,6 +43,4 @@ __pycache__/
 Thumbs.db
 desktop.ini
 
-# Built by "Music Without Borders > 4. Build Museum Scene"
-/Assets/MusicWithoutBorders/Generated/
-/Assets/MusicWithoutBorders/Generated.meta
+# Assets/MusicWithoutBorders/Generated is rebuilt by step 4 but committed, so a fresh clone opens a working scene

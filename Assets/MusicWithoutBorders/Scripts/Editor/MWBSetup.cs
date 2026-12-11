@@ -281,6 +281,7 @@ namespace MusicWithoutBorders.EditorTools
             if (rebuild)
             {
                 var all = roots.Values.ToList();
+                MWBSeams.BeforeSetup(roots);
                 var lightDb = LoadLights();
                 foreach (var go in all) SetupLights(go, lightDb);
                 var interactableRoots = new HashSet<Transform>();
@@ -290,6 +291,7 @@ namespace MusicWithoutBorders.EditorTools
                 foreach (var go in all) FixTransparentMaterials(go);
                 foreach (var go in all) MWBBlenderLook.Apply(go);
                 if (roots.TryGetValue("Hall_Stage_Foyer", out var hall)) SetupStageAndFoyer(hall);
+                MWBSeams.AfterSetup(roots);
                 // Preserve prefab GUIDs so other scenes keep their room references.
                 // All serialized behaviours have matching script filenames.
                 foreach (var kv in roots)

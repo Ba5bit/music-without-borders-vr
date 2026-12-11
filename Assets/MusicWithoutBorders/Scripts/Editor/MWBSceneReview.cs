@@ -33,6 +33,16 @@ namespace MusicWithoutBorders.EditorTools
                 Shot(cam, rt, dir, "Korea", new Vector3(0.2f, 1.65f, 10.3f), new Vector3(0, 1.1f, 15.2f), 64);
                 Shot(cam, rt, dir, "Vietnam", new Vector3(10.3f, 1.65f, -0.2f), new Vector3(15.2f, 1f, 0), 64);
                 Shot(cam, rt, dir, "Stage", new Vector3(0, 2.05f, -3.3f), new Vector3(0, 0.85f, 0.55f), 50.2f);
+                // Room junctions: from inside each room looking back at its door, and from outside.
+                Shot(cam, rt, dir, "Seam_KZ_in", new Vector3(-12.2f, 1.6f, 0.9f), new Vector3(-9.4f, 1.9f, 0), 80);
+                Shot(cam, rt, dir, "Seam_KZ_corr", new Vector3(-7.3f, 1.6f, 0.6f), new Vector3(-10.5f, 1.8f, -0.3f), 80);
+                Shot(cam, rt, dir, "Seam_KR_in", new Vector3(0.9f, 1.6f, 11.8f), new Vector3(0, 1.9f, 9.0f), 80);
+                Shot(cam, rt, dir, "Seam_VN_in", new Vector3(11.8f, 1.6f, -0.9f), new Vector3(9.0f, 1.9f, 0), 80);
+                Shot(cam, rt, dir, "Seam_Foyer_in", new Vector3(0.9f, 1.6f, -11.0f), new Vector3(0, 1.9f, -9.0f), 80);
+                cam.backgroundColor = new Color(0.55f, 0.6f, 0.68f);
+                Shot(cam, rt, dir, "Seam_KZ_out", new Vector3(-7.0f, 6.5f, -6.5f), new Vector3(-9.6f, 1.8f, 0), 55);
+                Shot(cam, rt, dir, "Seam_KR_out", new Vector3(5.5f, 6.5f, 6.0f), new Vector3(0, 2f, 9.2f), 55);
+                cam.backgroundColor = new Color(0.025f, 0.025f, 0.03f);
                 // Same camera as Blender's CAM_Overview (Blender x,y,z -> Unity x,z,y), roofs hidden like the Blender render.
                 var hidden = new System.Collections.Generic.List<Renderer>();
                 foreach (var root in SceneManager.GetActiveScene().GetRootGameObjects())

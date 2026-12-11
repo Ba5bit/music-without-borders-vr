@@ -13,7 +13,7 @@ namespace MusicWithoutBorders.EditorTools
     /// </summary>
     public static class MWBBlenderLook
     {
-        const string Dir = "Assets/MusicWithoutBorders/Generated";
+        internal const string Dir = "Assets/MusicWithoutBorders/Generated";
 
         static readonly Dictionary<string, Color> PadColors = new Dictionary<string, Color>
         {
@@ -83,7 +83,7 @@ namespace MusicWithoutBorders.EditorTools
             return t;
         }
 
-        static Mesh SaveMesh(Mesh mesh, string name)
+        internal static Mesh SaveMesh(Mesh mesh, string name)
         {
             var path = $"{Dir}/{name}.asset";
             var existing = AssetDatabase.LoadAssetAtPath<Mesh>(path);

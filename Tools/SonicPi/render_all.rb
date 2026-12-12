@@ -893,41 +893,6 @@ in_thread do
   note_eunggo :S
 end
 sleep 5
-puts "KR_Geomungo/perf"
-in_thread do
-  perf_geomungo
-end
-sleep 42
-puts "KR_Geomungo/note0"
-in_thread do
-  note_geomungo :c3
-end
-sleep 6
-puts "KR_Geomungo/note1"
-in_thread do
-  note_geomungo :d3
-end
-sleep 6
-puts "KR_Geomungo/note2"
-in_thread do
-  note_geomungo :e3
-end
-sleep 6
-puts "KR_Geomungo/note3"
-in_thread do
-  note_geomungo :g3
-end
-sleep 6
-puts "KR_Geomungo/note4"
-in_thread do
-  note_geomungo :a3
-end
-sleep 6
-puts "KR_Geomungo/note5"
-in_thread do
-  note_geomungo :c4
-end
-sleep 6
 puts "KR_Haegeum/perf"
 in_thread do
   perf_haegeum
@@ -961,41 +926,6 @@ sleep 6
 puts "KR_Haegeum/note5"
 in_thread do
   note_haegeum :c6
-end
-sleep 6
-puts "VN_DanBau/perf"
-in_thread do
-  perf_danbau
-end
-sleep 49
-puts "VN_DanBau/note0"
-in_thread do
-  note_danbau :d4
-end
-sleep 6
-puts "VN_DanBau/note1"
-in_thread do
-  note_danbau :e4
-end
-sleep 6
-puts "VN_DanBau/note2"
-in_thread do
-  note_danbau :g4
-end
-sleep 6
-puts "VN_DanBau/note3"
-in_thread do
-  note_danbau :a4
-end
-sleep 6
-puts "VN_DanBau/note4"
-in_thread do
-  note_danbau :b4
-end
-sleep 6
-puts "VN_DanBau/note5"
-in_thread do
-  note_danbau :d5
 end
 sleep 6
 puts "VN_DanTranh/note0"

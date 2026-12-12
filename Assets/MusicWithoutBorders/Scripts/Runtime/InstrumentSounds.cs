@@ -30,12 +30,13 @@ namespace MusicWithoutBorders
             { "KZ_Kobyz",       Midi("D F G A C D'", 50, 53, 55, 57, 60, 62) },   // real notes, low like the recording
             { "KZ_Sybyzgy",     Midi("D F G A C D'", 74, 77, 79, 81, 84, 86) },   // real notes, an octave up like the recording
             { "KR_Eunggo",      new Set { names = new[] { "Loud", "Soft" }, hz = new[] { 98f, 147f } } },
-            { "KR_Geomungo",    Midi("C D E G A C'", 48, 50, 52, 55, 57, 60) },
+            { "KR_Geomungo",    Midi("C D E G A C'", 48, 50, 52, 55, 57, 60) },   // real notes
             { "KR_Haegeum",     Midi("C D E G A C'", 72, 74, 76, 79, 81, 84) },
             { "VN_DanBau",      Midi("D E G A B D'", 62, 64, 67, 69, 71, 74) },
             { "VN_DanTranh",    Midi("D E G A B D'", 62, 64, 67, 69, 71, 74) },
             { "VN_DanNguyet",   Midi("D E G A B D'", 62, 64, 67, 69, 71, 74) },
             { "VN_DanNhi",      Midi("D E G A B D'", 62, 64, 67, 69, 71, 74) },
+            { "KR_Bell",        new Set { names = new[] { "Bell" }, hz = new[] { 65.41f } } },   // recorded temple bell
             { "VN_DongSonDrum", new Set { names = new[] { "Centre", "Edge" }, hz = new[] { 82.41f, 220f } } },
         };
 

@@ -657,6 +657,22 @@ end
 # ================================================================ schedule
 use_bpm 60
 use_debug false
+use_sched_ahead_time 1
+
+# warm-up: load every synth, effect and drum sample first, so nothing has to load during the timed part
+load_samples :drum_tom_lo_soft, :drum_tom_lo_hard, :drum_tom_hi_hard, :drum_tom_hi_soft, :drum_bass_hard, :drum_cymbal_soft
+[:beep, :pluck, :blade, :dsaw, :tri, :sine, :bnoise, :hollow, :pretty_bell, :saw].each do |s|
+  synth s, note: 60, amp: 0
+  sleep 0.5
+end
+[:reverb, :band_eq, :distortion, :rlpf, :vowel].each do |fx|
+  with_fx fx do
+    synth :sine, note: 60, amp: 0
+  end
+  sleep 0.5
+end
+sleep 3
+puts "Warm-up done, recording starts now"
 
 # start beep: the cutter lines the recording up on it
 synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02

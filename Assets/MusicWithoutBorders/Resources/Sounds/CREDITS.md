@@ -10,7 +10,6 @@ Each one was trimmed to about 55 s from the start of the piece.
 |---|---|---|---|
 | Dombra (KZ_Dombra) | Saryarka | Saryarka - Dombyra.mp3 | not yet given, educational use |
 | Kobyz (KZ_Kobyz) | Qobyz | Qobyz.mp3 | not yet given, educational use |
-| Korkyt Ata (KZ_KorkytAta) | Zhalgyz Ayaq (kobyz) | Zhalgyz-Ayaq.mp3 | not yet given, educational use |
 | Sybyzgy (KZ_Sybyzgy) | Omir Tolgauy | Omir Tolgauy-Sybyzgy.mp3 | not yet given, educational use |
 | Dan tranh (VN_DanTranh) | unknown title | đàn tranh.mp3 | not yet given, educational use |
 | Dan nhi (VN_DanNhi) | unknown title | Đàn Nhị.mp3 | not yet given, educational use |

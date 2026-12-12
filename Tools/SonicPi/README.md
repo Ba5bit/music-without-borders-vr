@@ -1,7 +1,7 @@
 # Instrument sounds from the Sonic Pi scripts
 
 `render_all.rb` plays the synthesised performances, each note of every instrument's note circle and the three
-Build a Band loops, one after another at fixed times (about 13 minutes). The dombra, kobyz, sybyzgy, Korkyt Ata,
+Build a Band loops, one after another at fixed times (about 13 minutes). The dombra, kobyz, sybyzgy,
 dan tranh, dan nhi and dan nguyet performances are real recordings (`Resources/Sounds/CREDITS.md`), so the
 scripts never render over them. It is built from the
 per-instrument Sonic Pi scripts. `cut_take.py` cuts that one recording into clips, and the game picks them up.

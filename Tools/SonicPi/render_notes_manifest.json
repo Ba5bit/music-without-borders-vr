@@ -1,5 +1,5 @@
 {
- "end_beep": 354.0,
+ "end_beep": 345.0,
  "clips": [
   {
    "name": "KZ_Dombra/note0",
@@ -406,13 +406,6 @@
    "length": 7,
    "kind": "note",
    "note": ":E"
-  },
-  {
-   "name": "KZ_KorkytAta/note0",
-   "start": 345.0,
-   "length": 9,
-   "kind": "note",
-   "note": "wind"
   }
  ]
 }

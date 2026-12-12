@@ -1,5 +1,5 @@
 {
- "end_beep": 792.0,
+ "end_beep": 783.0,
  "clips": [
   {
    "name": "KZ_Dombra/note0",
@@ -438,27 +438,20 @@
    "note": ":E"
   },
   {
-   "name": "KZ_KorkytAta/note0",
-   "start": 573.0,
-   "length": 9,
-   "kind": "note",
-   "note": "wind"
-  },
-  {
    "name": "Stems/rhythm",
-   "start": 603.3333333333334,
+   "start": 594.3333333333334,
    "length": 21.333333333333332,
    "kind": "stem"
   },
   {
    "name": "Stems/harmony",
-   "start": 673.3333333333334,
+   "start": 664.3333333333334,
    "length": 21.333333333333332,
    "kind": "stem"
   },
   {
    "name": "Stems/melody",
-   "start": 743.3333333333334,
+   "start": 734.3333333333334,
    "length": 21.333333333333332,
    "kind": "stem"
   }

@@ -29,7 +29,6 @@ namespace MusicWithoutBorders
             { "KZ_Dombra",      Midi("D F G A C D'", 50, 53, 55, 57, 60, 62) },
             { "KZ_Kobyz",       Midi("D F G A C D'", 62, 65, 67, 69, 72, 74) },
             { "KZ_Sybyzgy",     Midi("D F G A C D'", 62, 65, 67, 69, 72, 74) },
-            { "KZ_KorkytAta",   new Set { names = new[] { "Wind" }, hz = new[] { 73.42f } } },
             { "KR_Eunggo",      new Set { names = new[] { "Loud", "Soft" }, hz = new[] { 98f, 147f } } },
             { "KR_Geomungo",    Midi("C D E G A C'", 48, 50, 52, 55, 57, 60) },
             { "KR_Haegeum",     Midi("C D E G A C'", 72, 74, 76, 79, 81, 84) },

@@ -792,35 +792,6 @@ define :perf_dongson do
   end
 end
 
-# ---------------------------------------------------------------- 13_korkyt.rb
-define :wind do |secs|
-  use_random_seed 21
-  with_fx :reverb, room: 0.9, mix: 0.45 do
-    with_fx :rlpf, cutoff: 70, res: 0.5, cutoff_slide: secs / 3.0 do |f|
-      synth :bnoise, amp: 0.22, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0, cutoff: 90
-      [:d2, :a2, :d3, :f3, :a3].each do |n|
-        at = rrand(0, secs * 0.25)
-        len = secs - at
-        in_thread do
-          sleep at
-          synth :hollow, note: n, amp: 0.55, attack: len * 0.35, sustain: len * 0.25, release: len * 0.4
-          synth :sine, note: n, amp: 0.08, attack: len * 0.4, sustain: len * 0.2, release: len * 0.4
-        end
-      end
-      control f, cutoff: 95
-      sleep secs / 3.0
-      control f, cutoff: 78
-      sleep secs * 2 / 3.0
-    end
-  end
-end
-define :perf_korkyt do
-  use_bpm 60
-  3.times do
-    wind 12
-  end
-end
-
 # ---------------------------------------------------------------- stage stems (00_stage_build_a_band.rb)
 STAGE_DANBAU = { syn: :blade, amp: 0.55, att: 0.005, dec: 0.25, sus_level: 0.55, rel: 0.9, slide: 0.15, bend: 2, cut: 2,
   layers: [[0, 1], [12, 0.95], [19, 0.05]] }
@@ -1197,10 +1168,5 @@ in_thread do
   note_dongson :E
 end
 sleep 7
-puts "KZ_KorkytAta/note0"
-in_thread do
-  wind 7
-end
-sleep 9
 synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
 puts "DONE - stop the recording now"

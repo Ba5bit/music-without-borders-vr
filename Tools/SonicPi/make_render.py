@@ -41,7 +41,7 @@ stage = (src / "00_stage_build_a_band.rb").read_text()
 helpers = stage[: stage.index("DANBAU = ")]
 
 # these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
-REAL_PERF = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "KZ_KorkytAta", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
+REAL_PERF = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
 
 # root object in the scene -> (script, note function, notes, note slot s, perf seconds)
 N = lambda s: s.split()
@@ -76,9 +76,6 @@ if only:
 for root, f, fn, notes, slot, secs in INSTR:
     body.append(f"# ---------------------------------------------------------------- {f}.rb")
     body.append(strip((src / f"{f}.rb").read_text()))
-kork = strip((src / "13_korkyt.rb").read_text())
-body.append("# ---------------------------------------------------------------- 13_korkyt.rb")
-body.append(kork)
 
 # the three Build a Band stems, as in 00_stage_build_a_band.rb, one 8-bar pass each
 if notes_only:
@@ -165,10 +162,7 @@ for root, f, fn, notes, slot, secs in INSTR:
         add(f"{root}/perf", f"perf_{fn}", math.ceil(secs) + 7, "perf")
     for i, n in enumerate(notes):
         add(f"{root}/note{i}", f"note_{fn} {n}", slot, "note", note=n)
-if notes_only or not only or "KZ_KorkytAta" in only:
-    if not notes_only and "KZ_KorkytAta" not in REAL_PERF:
-        add("KZ_KorkytAta/perf", "perf_korkyt", 40, "perf")
-    add("KZ_KorkytAta/note0", "wind 7", 9, "note", note="wind")
+# (no Korkyt Ata: it is not in the scene)
 
 # stems: three passes back to back, the middle one is a seamless loop (it carries the tail of the first)
 bar_s = 60 / 90 * 32

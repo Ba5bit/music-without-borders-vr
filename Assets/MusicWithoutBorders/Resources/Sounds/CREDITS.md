@@ -14,7 +14,7 @@ Each one was trimmed to about 55 s from the start of the piece.
 | Geomungo (KR_Geomungo) | Arirang, played by Do Sujin | 아리랑 거문고 연주 geomungo - 도수진.mp3 | not yet given, educational use |
 | Haegeum (KR_Haegeum) | unknown title | haegeum.mp3 | not yet given, educational use |
 | Dan bau (VN_DanBau) | The Dan Bau, by lewdite | The Dan Bau - lewdite.mp3 | not yet given, educational use |
-| Divine Bell (KR_Bell) | Korean Bell (also the strike sound) | 474949__sarena6487528__korean-bell.wav | Freesound 474949 by sarena6487528, CC0 |
+| Divine Bell (KR_Bell) | Ringing the bell in a Buddhist temple, Korea, by Ludo Kuipers (also the strike sound) | Ringing the bell in Buddhist Temple, Korea - Ludo Kuipers.mp3 | not yet given, educational use |
 | Dan tranh (VN_DanTranh) | unknown title | đàn tranh.mp3 | not yet given, educational use |
 | Dan nhi (VN_DanNhi) | unknown title | Đàn Nhị.mp3 | not yet given, educational use |
 | Dan nguyet (VN_DanNguyet) | unknown title | Đàn Nguyệt.mp3 | not yet given, educational use |

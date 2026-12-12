@@ -77,7 +77,8 @@ namespace MusicWithoutBorders
                 bool keep = onCard || target == _shown || Vector3.Angle(head.forward, toCard) < 50f;
                 _lookAway = keep ? 0f : _lookAway + Time.deltaTime;
                 float walked = Vector3.Distance(head.position, _shown.WorldBounds().center);
-                if (_lookAway > hideAfterLookingAway || walked > maxDistance + 1f) Hide();
+                if (walked > maxDistance + 1f) Close();          // walked off: the card and its music go
+                else if (_lookAway > hideAfterLookingAway) Hide(); // only looked away: the music keeps playing
                 else
                 {
                     // walked away from the card, right up to it, or to where it covers the instrument: bring it back to a comfortable distance
@@ -167,6 +168,13 @@ namespace MusicWithoutBorders
             MuseumGame.RaiseCard(e);
         }
 
+        /// <summary>Close the card and stop its exhibit's performance (the × button, or walking away).</summary>
+        public void Close()
+        {
+            if (_shown && _audio) _audio.StopAll();
+            Hide();
+        }
+
         public void Hide()
         {
             if (_shown) Sfx.Play("close", 0.3f);
@@ -237,7 +245,7 @@ namespace MusicWithoutBorders
             Ui.Label(_cardRt, t.origin, 15, new Rect(24, 110, W - 48, 22), Ui.Grey, TextAnchor.MiddleLeft, FontStyle.Normal, true);
             var body = Ui.Label(_cardRt, t.body, 18, new Rect(24, 138, W - 48, 148), Ui.Paper, TextAnchor.UpperLeft, FontStyle.Normal, true);
             body.lineSpacing = 1.08f;
-            Ui.Button(_cardRt, new Rect(W - 62, 22, 40, 40), null, "close", Ui.Ink2, Hide, 18, 20);
+            Ui.Button(_cardRt, new Rect(W - 62, 22, 40, 40), null, "close", Ui.Ink2, Close, 18, 20);
 
             var audio = _audio;
             if (audio)

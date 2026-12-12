@@ -1,3 +1,21 @@
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 define :clampc do |x|
   [[x, 20].max, 130].min
 end
@@ -102,11 +120,22 @@ define :notes_dantranh do
     end
   end
 end
+# Dan tranh note: a steel string plucked with a metal fingerpick: a sharp click, a very bright pluck
+# that rings for seconds, high metallic partials that die away first, and the left hand pressing the
+# string behind the bridge after the pluck for a gentle vibrato.
 define :note_dantranh do |n|
   use_bpm 60
+  use_random_seed 12
   with_fx :reverb, room: 0.6, mix: 0.3 do
     with_fx :band_eq, freq: hz_to_midi(420), res: 0.6, db: 3 do
-      phrase DANTRANH, [[n, 3, :p]]
+      m = note(n)
+      synth :noise, amp: 0.07, attack: 0, sustain: 0, release: 0.01, cutoff: 125
+      synth :pluck, note: m, amp: 0.85, coef: 0.03, noise_amp: 0.45, release: 3.5
+      synth :sine, note: m + 19.03, amp: 0.05, attack: 0.002, sustain: 0, release: 0.7
+      synth :sine, note: m + 24.1, amp: 0.035, attack: 0.002, sustain: 0, release: 0.45
+      synth :sine, note: m + 28.05, amp: 0.02, attack: 0.002, sustain: 0, release: 0.3
+      nodes = [[synth(:tri, note: m, amp: 0.14, attack: 0.01, sustain: 0.4, release: 3.0, cutoff: 105, note_slide: 0.1), 0]]
+      nv_vib nodes, n, 3.2, 0.25, 5.5, 0.8
     end
   end
 end

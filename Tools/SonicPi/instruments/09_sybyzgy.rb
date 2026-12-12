@@ -1,3 +1,21 @@
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 # Sybyzgy: an end-blown flute; the player hums a drone in the throat while playing (SYBYZGY_HUM),
 # and the tone is very breathy (breath noise) with a soft chiff when a note starts.
 SYBYZGY_HUM = true
@@ -105,15 +123,25 @@ define :notes_sybyzgy do
     end
   end
 end
+# Sybyzgy note: an end-blown open flute, no mouthpiece, so it is very breathy: a puff of air ("chiff")
+# when the note starts, loud breath noise around the pitch, a nearly pure tone that settles up into
+# the note, a light late vibrato, and the low throat hum the player sings while blowing (SYBYZGY_HUM).
 define :note_sybyzgy do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 5.4, vibrato_depth: 0.1, vibrato_delay: 0.25, vibrato_onset: 0.15
+  use_random_seed 19
   with_fx :reverb, room: 0.6, mix: 0.35 do
-    with_fx :band_eq, freq: hz_to_midi(834), res: 0.6, db: 5 do
-      with_fx :band_eq, freq: hz_to_midi(1561), res: 0.6, db: 5 do
-        phrase SYBYZGY, [[n, 3, :p]]
-      end
-    end
+    m = note(n)
+    synth :bnoise, amp: 0.25, attack: 0.005, sustain: 0, release: 0.08, cutoff: [m + 40, 130].min, res: 0.5
+    synth :bnoise, amp: 0.15, attack: 0.08, sustain: 2.4, release: 0.3, cutoff: [m + 30, 130].min, res: 0.7
+    synth :hollow, note: m, amp: 0.5, attack: 0.08, sustain: 2.4, release: 0.3
+    nodes = []
+    nodes << [synth(:sine, note: m - 0.4, amp: 0.4, attack: 0.07, sustain: 2.4, release: 0.25, note_slide: 0.08), 0]
+    nodes << [synth(:sine, note: m + 11.6, amp: 0.06, attack: 0.1, sustain: 2.3, release: 0.2, note_slide: 0.08), 12]
+    nodes << [synth(:sine, note: m + 18.6, amp: 0.025, attack: 0.1, sustain: 2.3, release: 0.2, note_slide: 0.08), 19]
+    synth :saw, note: :d3, amp: 0.05, cutoff: 70, attack: 0.3, sustain: 2.3, release: 0.4 if SYBYZGY_HUM
+    sleep 0.04
+    nodes.each { |nd, off| control nd, note: m + off }
+    nv_vib nodes, n, 2.8, 0.12, 5.2, 0.8
   end
 end
 define :perf_sybyzgy do

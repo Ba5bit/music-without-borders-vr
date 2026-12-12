@@ -1,3 +1,21 @@
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 define :clampc do |x|
   [[x, 20].max, 130].min
 end
@@ -98,11 +116,25 @@ define :notes_geomungo do
     end
   end
 end
+# Geomungo note: thick silk strings struck with a bamboo stick (suldae), which also slaps the wooden
+# board: a loud wooden snap, a dull, deep, slightly buzzy tone, and then the left hand pressing the
+# string hard behind the high frets for a deep, slow vibrato (nonghyeon).
 define :note_geomungo do |n|
   use_bpm 60
+  use_random_seed 15
   with_fx :reverb, room: 0.6, mix: 0.3 do
-    with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
-      phrase GEOMUNGO, [[n, 3, :p]]
+    with_fx :distortion, distort: 0.2, mix: 0.3 do
+      with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
+        m = note(n)
+        synth :noise, amp: 0.35, attack: 0, sustain: 0, release: 0.025, cutoff: 110
+        sample :drum_tom_lo_soft, rate: 1.8, amp: 0.4
+        synth :pluck, note: m, amp: 1.0, coef: 0.55, noise_amp: 1.0, release: 1.8
+        nodes = []
+        nodes << [synth(:tri, note: m, amp: 0.3, attack: 0.005, decay: 0.15, decay_level: 0.5,
+          sustain_level: 0.25, sustain: 1.2, release: 1.5, cutoff: 90, note_slide: 0.25), 0]
+        nodes << [synth(:sine, note: m - 12, amp: 0.18, attack: 0.005, sustain: 0.6, release: 1.2, note_slide: 0.25), -12]
+        nv_vib nodes, n, 3.0, 0.6, 3.0, 0.5
+      end
     end
   end
 end

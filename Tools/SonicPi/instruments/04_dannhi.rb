@@ -1,3 +1,21 @@
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 define :clampc do |x|
   [[x, 20].max, 130].min
 end
@@ -101,13 +119,28 @@ define :notes_dannhi do
     end
   end
 end
+# Dan nhi note: a two-string fiddle with a python-skin drum, bowed with the hair between the strings:
+# a nasal, singing tone (vowel formant), audible bow hair, a small slide into the note when the bow
+# starts, and a vibrato that comes in after the note settles.
 define :note_dannhi do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 5, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  use_random_seed 14
   with_fx :reverb, room: 0.5, mix: 0.3 do
-    with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 8 do
-      with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 4 do
-        phrase DANNHI, [[n, 3, :p]]
+    with_fx :vowel, vowel_sound: 2, voice: 1, mix: 0.5 do
+      with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 3 do
+          m = note(n)
+          nodes = []
+          nodes << [synth(:saw, note: m - 0.5, amp: 0.32, attack: 0.12, decay: 0.3, decay_level: 1,
+            sustain_level: 0.85, sustain: 2.2, release: 0.35, cutoff: 100, note_slide: 0.1), 0]
+          nodes << [synth(:dsaw, note: m - 0.5, detune: 0.08, amp: 0.1, attack: 0.15, sustain: 2.2, release: 0.35,
+            cutoff: 90, note_slide: 0.1), 0]
+          synth :bnoise, amp: 0.07, attack: 0.05, sustain: 2.3, release: 0.3, cutoff: [m + 36, 130].min, res: 0.5
+          synth :bnoise, amp: 0.12, attack: 0, sustain: 0, release: 0.05, cutoff: 115
+          sleep 0.04
+          nodes.each { |nd, off| control nd, note: m + off }
+          nv_vib nodes, n, 2.6, 0.22, 5.5, 0.5
+        end
       end
     end
   end

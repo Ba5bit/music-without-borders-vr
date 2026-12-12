@@ -4,6 +4,8 @@
     python Tools/SonicPi/make_render.py KZ_Dombra KZ_Kobyz harmony
                                                         -> render_part.rb + render_part_manifest.json (only those;
                                                            "rhythm", "harmony", "melody" pick stage stems)
+    python Tools/SonicPi/make_render.py --notes         -> render_notes.rb + render_notes_manifest.json (only the
+                                                           single notes of the circles: no performances, no stems)
 """
 import json, math, re, sys
 from pathlib import Path
@@ -11,10 +13,11 @@ from pathlib import Path
 here = Path(__file__).resolve().parent
 src = here / "instruments"
 out = here
-only = sys.argv[1:]
-tag = "part" if only else "all"
+notes_only = "--notes" in sys.argv
+only = [a for a in sys.argv[1:] if a != "--notes"]
+tag = "notes" if notes_only else ("part" if only else "all")
 
-HELPERS = {"clampc", "voice", "go", "phrase", "jg_hit", "eunggo_hit", "dongson_hit", "play_hits"}
+HELPERS = {"nv_vib", "clampc", "voice", "go", "phrase", "jg_hit", "eunggo_hit", "dongson_hit", "play_hits"}
 
 def strip(text):
     """Drop shared helper defines and the trailing top-level calls."""
@@ -37,20 +40,23 @@ def strip(text):
 stage = (src / "00_stage_build_a_band.rb").read_text()
 helpers = stage[: stage.index("DANBAU = ")]
 
+# these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
+REAL_PERF = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "KZ_KorkytAta", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
+
 # root object in the scene -> (script, note function, notes, note slot s, perf seconds)
 N = lambda s: s.split()
 INSTR = [
     ("KZ_Dombra",      "07_dombra",   "dombra",   N(":d3 :f3 :g3 :a3 :c4 :d4"), 5, 32),
     ("KZ_Kobyz",       "08_kobyz",    "kobyz",    N(":d4 :f4 :g4 :a4 :c5 :d5"), 6, 48),
     ("KZ_Sybyzgy",     "09_sybyzgy",  "sybyzgy",  N(":d4 :f4 :g4 :a4 :c5 :d5"), 6, 34),
-    ("KR_Eunggo",      "11_eunggo",   "eunggo",   N(":C :S"), 4, 43),
+    ("KR_Eunggo",      "11_eunggo",   "eunggo",   N(":C :S"), 5, 43),
     ("KR_Geomungo",    "05_geomungo", "geomungo", N(":c3 :d3 :e3 :g3 :a3 :c4"), 6, 35),
     ("KR_Haegeum",     "06_haegeum",  "haegeum",  N(":c5 :d5 :e5 :g5 :a5 :c6"), 6, 38),
     ("VN_DanBau",      "01_danbau",   "danbau",   N(":d4 :e4 :g4 :a4 :b4 :d5"), 6, 42),
     ("VN_DanTranh",    "02_dantranh", "dantranh", N(":d4 :e4 :g4 :a4 :b4 :d5"), 7, 45),
     ("VN_DanNguyet",   "03_dannguyet","dannguyet",N(":d4 :e4 :g4 :a4 :b4 :d5"), 5, 35),
     ("VN_DanNhi",      "04_dannhi",   "dannhi",   N(":d4 :e4 :g4 :a4 :b4 :d5"), 6, 32),
-    ("VN_DongSonDrum", "12_dongson",  "dongson",  N(":C :E"), 5, 35),
+    ("VN_DongSonDrum", "12_dongson",  "dongson",  N(":C :E"), 7, 35),
 ]
 
 body = [
@@ -59,6 +65,8 @@ body = [
     "# press Rec again and save the WAV. Do not touch the timing: the cutter finds every clip by its time.",
     "",
     helpers.strip(),
+    "",
+    (src / "01_danbau.rb").read_text()[: (src / "01_danbau.rb").read_text().index("define :clampc")].strip(),
     "",
 ]
 if only:
@@ -73,6 +81,8 @@ body.append("# ---------------------------------------------------------------- 
 body.append(kork)
 
 # the three Build a Band stems, as in 00_stage_build_a_band.rb, one 8-bar pass each
+if notes_only:
+    only = ["notes"]  # no stems below
 stage_consts = stage[stage.index("DANBAU = "): stage.index("use_bpm 90")]
 body.append("# ---------------------------------------------------------------- stage stems (00_stage_build_a_band.rb)")
 body.append(stage_consts.replace("DANBAU = ", "STAGE_DANBAU = ").strip())
@@ -124,11 +134,12 @@ t = 3.0
 sched = ["use_bpm 60", "use_debug false", "use_sched_ahead_time 1", "",
          "# warm-up: load every synth, effect and drum sample first, so nothing has to load during the timed part",
          "load_samples :drum_tom_lo_soft, :drum_tom_lo_hard, :drum_tom_hi_hard, :drum_tom_hi_soft, :drum_bass_hard, :drum_cymbal_soft",
-         "[:beep, :pluck, :blade, :dsaw, :tri, :sine, :bnoise, :hollow, :pretty_bell, :saw].each do |s|",
+         "load_samples :drum_heavy_kick",
+         "[:beep, :pluck, :blade, :dsaw, :tri, :sine, :bnoise, :noise, :hollow, :pretty_bell, :saw].each do |s|",
          "  synth s, note: 60, amp: 0",
          "  sleep 0.5",
          "end",
-         "[:reverb, :band_eq, :distortion, :rlpf, :vowel].each do |fx|",
+         "[:reverb, :band_eq, :distortion, :rlpf, :vowel, :lpf].each do |fx|",
          "  with_fx fx do",
          "    synth :sine, note: 60, amp: 0",
          "  end",
@@ -150,11 +161,13 @@ def add(name, call, length, kind, **extra):
     t += length
 
 for root, f, fn, notes, slot, secs in INSTR:
-    add(f"{root}/perf", f"perf_{fn}", math.ceil(secs) + 7, "perf")
+    if not notes_only and root not in REAL_PERF:
+        add(f"{root}/perf", f"perf_{fn}", math.ceil(secs) + 7, "perf")
     for i, n in enumerate(notes):
         add(f"{root}/note{i}", f"note_{fn} {n}", slot, "note", note=n)
-if not only or "KZ_KorkytAta" in only:
-    add("KZ_KorkytAta/perf", "perf_korkyt", 40, "perf")
+if notes_only or not only or "KZ_KorkytAta" in only:
+    if not notes_only and "KZ_KorkytAta" not in REAL_PERF:
+        add("KZ_KorkytAta/perf", "perf_korkyt", 40, "perf")
     add("KZ_KorkytAta/note0", "wind 7", 9, "note", note="wind")
 
 # stems: three passes back to back, the middle one is a seamless loop (it carries the tail of the first)
@@ -174,5 +187,5 @@ end_beep = t
 body.append("# ================================================================ schedule")
 body.append("\n".join(sched))
 (out / f"render_{tag}.rb").write_text("\n".join(body) + "\n", encoding="utf-8")
-(out / ("render_manifest.json" if tag == "all" else "render_part_manifest.json")).write_text(json.dumps(dict(end_beep=end_beep, clips=clips), indent=1), encoding="utf-8")
+(out / ("render_manifest.json" if tag == "all" else f"render_{tag}_manifest.json")).write_text(json.dumps(dict(end_beep=end_beep, clips=clips), indent=1), encoding="utf-8")
 print("clips", len(clips), "minutes %.1f" % (end_beep / 60))

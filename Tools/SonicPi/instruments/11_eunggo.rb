@@ -45,8 +45,26 @@ define :notes_eunggo do
     sleep 2
   end
 end
+# Eunggo note: a large barrel drum hung in a frame, struck with a padded mallet: a soft thud, then a
+# deep boom whose pitch sinks as the skin relaxes, with a second skin mode above it and a long ring
+# in the hall. :C is a full stroke in the centre, :S a lighter stroke nearer the rim (higher, shorter).
 define :note_eunggo do |h|
-  eunggo_hit h
+  use_bpm 60
+  soft = (h == :S)
+  a = soft ? 0.55 : 1.0
+  b = hz_to_midi(soft ? 105 : 68)
+  with_fx :reverb, room: 0.85, mix: 0.35 do
+    with_fx :lpf, cutoff: 100 do
+      synth :noise, amp: 0.2 * a, attack: 0, sustain: 0, release: 0.05, cutoff: 80
+      sample :drum_heavy_kick, rate: soft ? 1.0 : 0.75, amp: 0.6 * a
+      s1 = synth :sine, note: b + 4, amp: 0.9 * a, attack: 0.002, sustain: 0, release: soft ? 1.2 : 2.8, note_slide: 0.3
+      s2 = synth :sine, note: b + 8.03 + 3, amp: 0.3 * a, attack: 0.002, sustain: 0, release: soft ? 0.6 : 1.3, note_slide: 0.3
+      synth :bnoise, amp: 0.08 * a, attack: 0.005, sustain: 0, release: 0.5, cutoff: 70
+      sleep 0.01
+      control s1, note: b
+      control s2, note: b + 8.03
+    end
+  end
 end
 define :perf_eunggo do
   use_bpm 50

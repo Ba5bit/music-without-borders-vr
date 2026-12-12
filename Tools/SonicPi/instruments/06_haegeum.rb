@@ -1,3 +1,21 @@
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 define :clampc do |x|
   [[x, 20].max, 130].min
 end
@@ -102,14 +120,27 @@ define :notes_haegeum do
     end
   end
 end
+# Haegeum note: two silk strings with no fingerboard, bowed with the hair between them, the hand
+# pulling the strings to set the pitch: a nasal, raspy, "crying" tone, rough bow noise, a clear slide
+# up into every note, and a wide, slow vibrato.
 define :note_haegeum do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 4, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  use_random_seed 16
   with_fx :reverb, room: 0.5, mix: 0.3 do
-    with_fx :distortion, distort: 0.15, mix: 0.25 do
-      with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 9 do
-        with_fx :band_eq, freq: hz_to_midi(3000), res: 0.5, db: 7 do
-          phrase HAEGEUM, [[n, 3, :p]]
+    with_fx :distortion, distort: 0.25, mix: 0.3 do
+      with_fx :vowel, vowel_sound: 1, voice: 2, mix: 0.45 do
+        with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 7 do
+          m = note(n)
+          nodes = []
+          nodes << [synth(:saw, note: m - 1, amp: 0.3, attack: 0.1, decay: 0.3, decay_level: 1,
+            sustain_level: 0.8, sustain: 2.3, release: 0.3, cutoff: 105, note_slide: 0.2), 0]
+          nodes << [synth(:dsaw, note: m - 1, detune: 0.12, amp: 0.12, attack: 0.12, sustain: 2.3, release: 0.3,
+            cutoff: 95, note_slide: 0.2), 0]
+          synth :bnoise, amp: 0.11, attack: 0.04, sustain: 2.4, release: 0.3, cutoff: [m + 30, 130].min, res: 0.4
+          synth :bnoise, amp: 0.16, attack: 0, sustain: 0, release: 0.06, cutoff: 118
+          sleep 0.05
+          nodes.each { |nd, off| control nd, note: m + off }
+          nv_vib nodes, n, 2.7, 0.45, 4.5, 0.6
         end
       end
     end

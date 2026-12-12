@@ -120,6 +120,24 @@ define :play_hits do |fn, ev|
   end
 end
 
+# vibrato on running synth nodes: after `delay` seconds the pitch swings +-depth semitones around n,
+# growing in over the first few swings and slightly uneven, as a player's hand is (shared by the note voices)
+define :nv_vib do |nodes, n, secs, depth, rate = 5.0, delay = 0.3|
+  in_thread do
+    sleep delay
+    half = 0.5 / rate
+    t = secs - delay
+    k = 0
+    while t > half
+      d = depth * [1.0, (k + 1) * 0.25].min * rrand(0.85, 1.1)
+      nodes.each { |nd, off| control nd, note: note(n) + off + (k.even? ? d : -d), note_slide: half }
+      sleep half
+      t -= half
+      k += 1
+    end
+  end
+end
+
 # ---------------------------------------------------------------- 07_dombra.rb
 DOMBRA_LOW = :d3   # lower string
 DOMBRA_HIGH = :g3  # upper string
@@ -335,13 +353,20 @@ define :notes_sybyzgy do
 end
 define :note_sybyzgy do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 5.4, vibrato_depth: 0.1, vibrato_delay: 0.25, vibrato_onset: 0.15
+  use_random_seed 19
   with_fx :reverb, room: 0.6, mix: 0.35 do
-    with_fx :band_eq, freq: hz_to_midi(834), res: 0.6, db: 5 do
-      with_fx :band_eq, freq: hz_to_midi(1561), res: 0.6, db: 5 do
-        phrase SYBYZGY, [[n, 3, :p]]
-      end
-    end
+    m = note(n)
+    synth :bnoise, amp: 0.25, attack: 0.005, sustain: 0, release: 0.08, cutoff: [m + 40, 130].min, res: 0.5
+    synth :bnoise, amp: 0.15, attack: 0.08, sustain: 2.4, release: 0.3, cutoff: [m + 30, 130].min, res: 0.7
+    synth :hollow, note: m, amp: 0.5, attack: 0.08, sustain: 2.4, release: 0.3
+    nodes = []
+    nodes << [synth(:sine, note: m - 0.4, amp: 0.4, attack: 0.07, sustain: 2.4, release: 0.25, note_slide: 0.08), 0]
+    nodes << [synth(:sine, note: m + 11.6, amp: 0.06, attack: 0.1, sustain: 2.3, release: 0.2, note_slide: 0.08), 12]
+    nodes << [synth(:sine, note: m + 18.6, amp: 0.025, attack: 0.1, sustain: 2.3, release: 0.2, note_slide: 0.08), 19]
+    synth :saw, note: :d3, amp: 0.05, cutoff: 70, attack: 0.3, sustain: 2.3, release: 0.4 if SYBYZGY_HUM
+    sleep 0.04
+    nodes.each { |nd, off| control nd, note: m + off }
+    nv_vib nodes, n, 2.8, 0.12, 5.2, 0.8
   end
 end
 define :perf_sybyzgy do
@@ -377,7 +402,22 @@ define :notes_eunggo do
   end
 end
 define :note_eunggo do |h|
-  eunggo_hit h
+  use_bpm 60
+  soft = (h == :S)
+  a = soft ? 0.55 : 1.0
+  b = hz_to_midi(soft ? 105 : 68)
+  with_fx :reverb, room: 0.85, mix: 0.35 do
+    with_fx :lpf, cutoff: 100 do
+      synth :noise, amp: 0.2 * a, attack: 0, sustain: 0, release: 0.05, cutoff: 80
+      sample :drum_heavy_kick, rate: soft ? 1.0 : 0.75, amp: 0.6 * a
+      s1 = synth :sine, note: b + 4, amp: 0.9 * a, attack: 0.002, sustain: 0, release: soft ? 1.2 : 2.8, note_slide: 0.3
+      s2 = synth :sine, note: b + 8.03 + 3, amp: 0.3 * a, attack: 0.002, sustain: 0, release: soft ? 0.6 : 1.3, note_slide: 0.3
+      synth :bnoise, amp: 0.08 * a, attack: 0.005, sustain: 0, release: 0.5, cutoff: 70
+      sleep 0.01
+      control s1, note: b
+      control s2, note: b + 8.03
+    end
+  end
 end
 define :perf_eunggo do
   use_bpm 50
@@ -409,9 +449,20 @@ define :notes_geomungo do
 end
 define :note_geomungo do |n|
   use_bpm 60
+  use_random_seed 15
   with_fx :reverb, room: 0.6, mix: 0.3 do
-    with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
-      phrase GEOMUNGO, [[n, 3, :p]]
+    with_fx :distortion, distort: 0.2, mix: 0.3 do
+      with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
+        m = note(n)
+        synth :noise, amp: 0.35, attack: 0, sustain: 0, release: 0.025, cutoff: 110
+        sample :drum_tom_lo_soft, rate: 1.8, amp: 0.4
+        synth :pluck, note: m, amp: 1.0, coef: 0.55, noise_amp: 1.0, release: 1.8
+        nodes = []
+        nodes << [synth(:tri, note: m, amp: 0.3, attack: 0.005, decay: 0.15, decay_level: 0.5,
+          sustain_level: 0.25, sustain: 1.2, release: 1.5, cutoff: 90, note_slide: 0.25), 0]
+        nodes << [synth(:sine, note: m - 12, amp: 0.18, attack: 0.005, sustain: 0.6, release: 1.2, note_slide: 0.25), -12]
+        nv_vib nodes, n, 3.0, 0.6, 3.0, 0.5
+      end
     end
   end
 end
@@ -451,12 +502,22 @@ define :notes_haegeum do
 end
 define :note_haegeum do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 4, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  use_random_seed 16
   with_fx :reverb, room: 0.5, mix: 0.3 do
-    with_fx :distortion, distort: 0.15, mix: 0.25 do
-      with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 9 do
-        with_fx :band_eq, freq: hz_to_midi(3000), res: 0.5, db: 7 do
-          phrase HAEGEUM, [[n, 3, :p]]
+    with_fx :distortion, distort: 0.25, mix: 0.3 do
+      with_fx :vowel, vowel_sound: 1, voice: 2, mix: 0.45 do
+        with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 7 do
+          m = note(n)
+          nodes = []
+          nodes << [synth(:saw, note: m - 1, amp: 0.3, attack: 0.1, decay: 0.3, decay_level: 1,
+            sustain_level: 0.8, sustain: 2.3, release: 0.3, cutoff: 105, note_slide: 0.2), 0]
+          nodes << [synth(:dsaw, note: m - 1, detune: 0.12, amp: 0.12, attack: 0.12, sustain: 2.3, release: 0.3,
+            cutoff: 95, note_slide: 0.2), 0]
+          synth :bnoise, amp: 0.11, attack: 0.04, sustain: 2.4, release: 0.3, cutoff: [m + 30, 130].min, res: 0.4
+          synth :bnoise, amp: 0.16, attack: 0, sustain: 0, release: 0.06, cutoff: 118
+          sleep 0.05
+          nodes.each { |nd, off| control nd, note: m + off }
+          nv_vib nodes, n, 2.7, 0.45, 4.5, 0.6
         end
       end
     end
@@ -501,9 +562,22 @@ define :notes_danbau do
 end
 define :note_danbau do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 4.5, vibrato_depth: 0.3, vibrato_delay: 0.15, vibrato_onset: 0.15
+  use_random_seed 11
   with_fx :reverb, room: 0.6, mix: 0.35 do
-    phrase DANBAU, [[n, 3, :p]]
+    with_fx :lpf, cutoff: 112 do
+      m = note(n)
+      synth :pluck, note: m + 12, amp: 0.12, coef: 0.6, noise_amp: 0.5, release: 0.2
+      synth :noise, amp: 0.04, attack: 0, sustain: 0, release: 0.015, cutoff: 115
+      nodes = []
+      nodes << [synth(:sine, note: m - 0.7, amp: 0.55, attack: 0.008, decay: 0.4, decay_level: 0.6,
+        sustain_level: 0.3, sustain: 1.8, release: 1.4, note_slide: 0.14), 0]
+      nodes << [synth(:tri, note: m - 0.7, amp: 0.12, attack: 0.008, decay: 0.3, decay_level: 0.5,
+        sustain_level: 0.2, sustain: 1.6, release: 1.2, cutoff: 100, note_slide: 0.14), 0]
+      nodes << [synth(:sine, note: m + 11.3, amp: 0.05, attack: 0.008, sustain: 0, release: 1.2, note_slide: 0.14), 12]
+      sleep 0.03
+      nodes.each { |nd, off| control nd, note: m + off }
+      nv_vib nodes, n, 3.6, 0.35, 4.5, 0.7
+    end
   end
 end
 define :perf_danbau do
@@ -541,9 +615,17 @@ define :notes_dantranh do
 end
 define :note_dantranh do |n|
   use_bpm 60
+  use_random_seed 12
   with_fx :reverb, room: 0.6, mix: 0.3 do
     with_fx :band_eq, freq: hz_to_midi(420), res: 0.6, db: 3 do
-      phrase DANTRANH, [[n, 3, :p]]
+      m = note(n)
+      synth :noise, amp: 0.07, attack: 0, sustain: 0, release: 0.01, cutoff: 125
+      synth :pluck, note: m, amp: 0.85, coef: 0.03, noise_amp: 0.45, release: 3.5
+      synth :sine, note: m + 19.03, amp: 0.05, attack: 0.002, sustain: 0, release: 0.7
+      synth :sine, note: m + 24.1, amp: 0.035, attack: 0.002, sustain: 0, release: 0.45
+      synth :sine, note: m + 28.05, amp: 0.02, attack: 0.002, sustain: 0, release: 0.3
+      nodes = [[synth(:tri, note: m, amp: 0.14, attack: 0.01, sustain: 0.4, release: 3.0, cutoff: 105, note_slide: 0.1), 0]]
+      nv_vib nodes, n, 3.2, 0.25, 5.5, 0.8
     end
   end
 end
@@ -582,10 +664,16 @@ define :notes_dannguyet do
 end
 define :note_dannguyet do |n|
   use_bpm 60
+  use_random_seed 13
   with_fx :reverb, room: 0.4, mix: 0.25 do
     with_fx :band_eq, freq: hz_to_midi(333), res: 0.6, db: 5 do
       with_fx :band_eq, freq: hz_to_midi(866), res: 0.6, db: 4 do
-        phrase DANNGUYET, [[n, 2, :p]]
+        m = note(n)
+        synth :noise, amp: 0.08, attack: 0, sustain: 0, release: 0.012, cutoff: 118
+        synth :pluck, note: m, amp: 0.9, coef: 0.22, noise_amp: 0.7, release: 1.5
+        synth :sine, note: hz_to_midi(165), amp: 0.16, attack: 0, sustain: 0, release: 0.07
+        nodes = [[synth(:tri, note: m, amp: 0.18, attack: 0.005, sustain: 0.15, release: 1.4, cutoff: 95, note_slide: 0.15), 0]]
+        nv_vib nodes, n, 1.8, 0.3, 4.0, 0.45
       end
     end
   end
@@ -627,11 +715,23 @@ define :notes_dannhi do
 end
 define :note_dannhi do |n|
   use_bpm 60
-  use_synth_defaults vibrato_rate: 5, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  use_random_seed 14
   with_fx :reverb, room: 0.5, mix: 0.3 do
-    with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 8 do
-      with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 4 do
-        phrase DANNHI, [[n, 3, :p]]
+    with_fx :vowel, vowel_sound: 2, voice: 1, mix: 0.5 do
+      with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 3 do
+          m = note(n)
+          nodes = []
+          nodes << [synth(:saw, note: m - 0.5, amp: 0.32, attack: 0.12, decay: 0.3, decay_level: 1,
+            sustain_level: 0.85, sustain: 2.2, release: 0.35, cutoff: 100, note_slide: 0.1), 0]
+          nodes << [synth(:dsaw, note: m - 0.5, detune: 0.08, amp: 0.1, attack: 0.15, sustain: 2.2, release: 0.35,
+            cutoff: 90, note_slide: 0.1), 0]
+          synth :bnoise, amp: 0.07, attack: 0.05, sustain: 2.3, release: 0.3, cutoff: [m + 36, 130].min, res: 0.5
+          synth :bnoise, amp: 0.12, attack: 0, sustain: 0, release: 0.05, cutoff: 115
+          sleep 0.04
+          nodes.each { |nd, off| control nd, note: m + off }
+          nv_vib nodes, n, 2.6, 0.22, 5.5, 0.5
+        end
       end
     end
   end
@@ -662,8 +762,26 @@ define :notes_dongson do
     sleep 2
   end
 end
+define :bronze_ring do |hz, amp, len|
+  [[1.0, 1.0, 1.0], [1.59, 0.55, 0.7], [2.14, 0.45, 0.55], [2.65, 0.35, 0.45], [3.16, 0.25, 0.35],
+   [3.65, 0.18, 0.3], [4.06, 0.12, 0.25], [5.4, 0.08, 0.18]].each do |r, a, d|
+    synth :sine, note: hz_to_midi(hz * r), amp: amp * a, attack: 0.002, sustain: 0, release: len * d, pan: rrand(-0.2, 0.2)
+    synth :sine, note: hz_to_midi(hz * r + 0.7), amp: amp * a * 0.35, attack: 0.002, sustain: 0, release: len * d * 0.8
+  end
+end
 define :note_dongson do |h|
-  dongson_hit h
+  use_bpm 60
+  use_random_seed 20
+  with_fx :reverb, room: 0.7, mix: 0.3 do
+    if h == :E
+      synth :noise, amp: 0.15, attack: 0, sustain: 0, release: 0.02, cutoff: 120
+      bronze_ring 220, 0.32, 3.2
+    else
+      synth :sine, note: hz_to_midi(58), amp: 0.5, attack: 0, sustain: 0, release: 0.15
+      synth :noise, amp: 0.12, attack: 0, sustain: 0, release: 0.03, cutoff: 95
+      bronze_ring 82.41, 0.45, 5.0
+    end
+  end
 end
 define :perf_dongson do
   use_bpm 72
@@ -676,15 +794,22 @@ end
 
 # ---------------------------------------------------------------- 13_korkyt.rb
 define :wind do |secs|
-  with_fx :reverb, room: 0.8, mix: 0.4 do
-    with_fx :rlpf, cutoff: 70, res: 0.6, cutoff_slide: secs / 3.0 do |f|
+  use_random_seed 21
+  with_fx :reverb, room: 0.9, mix: 0.45 do
+    with_fx :rlpf, cutoff: 70, res: 0.5, cutoff_slide: secs / 3.0 do |f|
+      synth :bnoise, amp: 0.22, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0, cutoff: 90
       [:d2, :a2, :d3, :f3, :a3].each do |n|
-        synth :hollow, note: n, amp: 0.6, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0
+        at = rrand(0, secs * 0.25)
+        len = secs - at
+        in_thread do
+          sleep at
+          synth :hollow, note: n, amp: 0.55, attack: len * 0.35, sustain: len * 0.25, release: len * 0.4
+          synth :sine, note: n, amp: 0.08, attack: len * 0.4, sustain: len * 0.2, release: len * 0.4
+        end
       end
-      synth :bnoise, amp: 0.2, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0, cutoff: 90
       control f, cutoff: 95
       sleep secs / 3.0
-      control f, cutoff: 75
+      control f, cutoff: 78
       sleep secs * 2 / 3.0
     end
   end
@@ -765,11 +890,12 @@ use_sched_ahead_time 1
 
 # warm-up: load every synth, effect and drum sample first, so nothing has to load during the timed part
 load_samples :drum_tom_lo_soft, :drum_tom_lo_hard, :drum_tom_hi_hard, :drum_tom_hi_soft, :drum_bass_hard, :drum_cymbal_soft
-[:beep, :pluck, :blade, :dsaw, :tri, :sine, :bnoise, :hollow, :pretty_bell, :saw].each do |s|
+load_samples :drum_heavy_kick
+[:beep, :pluck, :blade, :dsaw, :tri, :sine, :bnoise, :noise, :hollow, :pretty_bell, :saw].each do |s|
   synth s, note: 60, amp: 0
   sleep 0.5
 end
-[:reverb, :band_eq, :distortion, :rlpf, :vowel].each do |fx|
+[:reverb, :band_eq, :distortion, :rlpf, :vowel, :lpf].each do |fx|
   with_fx fx do
     synth :sine, note: 60, amp: 0
   end
@@ -781,11 +907,6 @@ puts "Warm-up done, recording starts now"
 # start beep: the cutter lines the recording up on it
 synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
 sleep 3
-puts "KZ_Dombra/perf"
-in_thread do
-  perf_dombra
-end
-sleep 39
 puts "KZ_Dombra/note0"
 in_thread do
   note_dombra :d3
@@ -816,11 +937,6 @@ in_thread do
   note_dombra :d4
 end
 sleep 5
-puts "KZ_Kobyz/perf"
-in_thread do
-  perf_kobyz
-end
-sleep 55
 puts "KZ_Kobyz/note0"
 in_thread do
   note_kobyz :d4
@@ -851,11 +967,6 @@ in_thread do
   note_kobyz :d5
 end
 sleep 6
-puts "KZ_Sybyzgy/perf"
-in_thread do
-  perf_sybyzgy
-end
-sleep 41
 puts "KZ_Sybyzgy/note0"
 in_thread do
   note_sybyzgy :d4
@@ -895,12 +1006,12 @@ puts "KR_Eunggo/note0"
 in_thread do
   note_eunggo :C
 end
-sleep 4
+sleep 5
 puts "KR_Eunggo/note1"
 in_thread do
   note_eunggo :S
 end
-sleep 4
+sleep 5
 puts "KR_Geomungo/perf"
 in_thread do
   perf_geomungo
@@ -1006,11 +1117,6 @@ in_thread do
   note_danbau :d5
 end
 sleep 6
-puts "VN_DanTranh/perf"
-in_thread do
-  perf_dantranh
-end
-sleep 52
 puts "VN_DanTranh/note0"
 in_thread do
   note_dantranh :d4
@@ -1041,11 +1147,6 @@ in_thread do
   note_dantranh :d5
 end
 sleep 7
-puts "VN_DanNguyet/perf"
-in_thread do
-  perf_dannguyet
-end
-sleep 42
 puts "VN_DanNguyet/note0"
 in_thread do
   note_dannguyet :d4
@@ -1076,11 +1177,6 @@ in_thread do
   note_dannguyet :d5
 end
 sleep 5
-puts "VN_DanNhi/perf"
-in_thread do
-  perf_dannhi
-end
-sleep 39
 puts "VN_DanNhi/note0"
 in_thread do
   note_dannhi :d4
@@ -1120,17 +1216,12 @@ puts "VN_DongSonDrum/note0"
 in_thread do
   note_dongson :C
 end
-sleep 5
+sleep 7
 puts "VN_DongSonDrum/note1"
 in_thread do
   note_dongson :E
 end
-sleep 5
-puts "KZ_KorkytAta/perf"
-in_thread do
-  perf_korkyt
-end
-sleep 40
+sleep 7
 puts "KZ_KorkytAta/note0"
 in_thread do
   wind 7

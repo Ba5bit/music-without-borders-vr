@@ -46,8 +46,29 @@ define :notes_dongson do
     sleep 2
   end
 end
+# Dong Son drum note: a bronze drum, its flat bronze top struck with a wooden beater: a dull thud, then
+# a metallic ring made of out-of-tune partials (a struck plate is not harmonic) where the high ones die
+# first and each partial beats slowly against a twin. :C is the centre (deep), :E the edge (bright).
+define :bronze_ring do |hz, amp, len|
+  [[1.0, 1.0, 1.0], [1.59, 0.55, 0.7], [2.14, 0.45, 0.55], [2.65, 0.35, 0.45], [3.16, 0.25, 0.35],
+   [3.65, 0.18, 0.3], [4.06, 0.12, 0.25], [5.4, 0.08, 0.18]].each do |r, a, d|
+    synth :sine, note: hz_to_midi(hz * r), amp: amp * a, attack: 0.002, sustain: 0, release: len * d, pan: rrand(-0.2, 0.2)
+    synth :sine, note: hz_to_midi(hz * r + 0.7), amp: amp * a * 0.35, attack: 0.002, sustain: 0, release: len * d * 0.8
+  end
+end
 define :note_dongson do |h|
-  dongson_hit h
+  use_bpm 60
+  use_random_seed 20
+  with_fx :reverb, room: 0.7, mix: 0.3 do
+    if h == :E
+      synth :noise, amp: 0.15, attack: 0, sustain: 0, release: 0.02, cutoff: 120
+      bronze_ring 220, 0.32, 3.2
+    else
+      synth :sine, note: hz_to_midi(58), amp: 0.5, attack: 0, sustain: 0, release: 0.15
+      synth :noise, amp: 0.12, attack: 0, sustain: 0, release: 0.03, cutoff: 95
+      bronze_ring 82.41, 0.45, 5.0
+    end
+  end
 end
 define :perf_dongson do
   use_bpm 72

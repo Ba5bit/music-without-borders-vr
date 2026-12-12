@@ -29,4 +29,5 @@ and the dombra and kobyz circle notes from two note-by-note clips Almas supplied
 (Pink Venom BLACKPINK 10 Years of Soul Day 39 _ 100 - Geomungo_Turtle.mp3), the dan bau notes from the lewdite recording.
 Same educational-use terms; each tuned by up to a few
 semitones to the circle's notes.
-All other single notes and the three stems are synthesised by the Sonic Pi scripts in Tools/SonicPi, made for this project.
+The Build a Band harmony (dombra) and melody (dan bau) stems are sequenced from those real dombra and dan bau notes
+(Tools/RealNotes/stage_stems.py). The rhythm (janggu) stem and all other single notes are synthesised by the Sonic Pi scripts in Tools/SonicPi, made for this project.

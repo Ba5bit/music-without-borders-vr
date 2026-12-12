@@ -1005,19 +1005,5 @@ in_thread do
   end
 end
 sleep 70.0
-puts "Stems/harmony"
-in_thread do
-  3.times do
-    stem_harmony
-  end
-end
-sleep 70.0
-puts "Stems/melody"
-in_thread do
-  3.times do
-    stem_melody
-  end
-end
-sleep 70.0
 synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
 puts "DONE - stop the recording now"

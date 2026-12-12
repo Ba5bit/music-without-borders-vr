@@ -43,6 +43,8 @@ helpers = stage[: stage.index("DANBAU = ")]
 # these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
 # these circle notes are cut from the real recordings: never render or cut over them either
 REAL_NOTES = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanNhi", "KR_Geomungo", "VN_DanBau"}
+# these stage stems are built from real notes by Tools/RealNotes/stage_stems.py
+REAL_STEMS = {"harmony", "melody"}
 REAL_PERF = {"KR_Haegeum", "KR_Geomungo", "VN_DanBau", "KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
 
 # root object in the scene -> (script, note function, notes, note slot s, perf seconds)
@@ -168,7 +170,7 @@ for root, f, fn, notes, slot, secs in INSTR:
 
 # stems: three passes back to back, the middle one is a seamless loop (it carries the tail of the first)
 bar_s = 60 / 90 * 32
-for part in [p for p in ("rhythm", "harmony", "melody") if not only or p in only]:
+for part in [p for p in ("rhythm", "harmony", "melody") if (not only or p in only) and p not in REAL_STEMS]:
     sched.append(f'puts "Stems/{part}"')
     sched.append(f"in_thread do\n  3.times do\n    stem_{part}\n  end\nend")
     total = round(bar_s * 3 + 6, 3)

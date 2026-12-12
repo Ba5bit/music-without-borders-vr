@@ -1,5 +1,5 @@
 {
- "end_beep": 437.0,
+ "end_beep": 297.0,
  "clips": [
   {
    "name": "KR_Eunggo/perf",
@@ -170,18 +170,6 @@
   {
    "name": "Stems/rhythm",
    "start": 248.33333333333334,
-   "length": 21.333333333333332,
-   "kind": "stem"
-  },
-  {
-   "name": "Stems/harmony",
-   "start": 318.3333333333333,
-   "length": 21.333333333333332,
-   "kind": "stem"
-  },
-  {
-   "name": "Stems/melody",
-   "start": 388.3333333333333,
    "length": 21.333333333333332,
    "kind": "stem"
   }

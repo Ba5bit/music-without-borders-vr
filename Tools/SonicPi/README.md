@@ -27,6 +27,17 @@ Without them everything still plays the synthesised placeholder sounds.
 Each instrument plays its own country's scale: Kazakhstan D F G A C, Korea C D E G A, Vietnam D E G A B
 (`Scripts/Runtime/InstrumentSounds.cs`). The Divine Bell has no script and keeps its synthesised sound.
 
-To change a sound, edit the instrument script, regenerate the take script with
-`python Tools/SonicPi/make_render.py "C:/Users/progr/Downloads/sound sample_perf and notes" Tools/SonicPi`
-and record again.
+## Changing a sound
+
+The instrument scripts live in `instruments/` (one file per instrument; each runs on its own in Sonic Pi,
+playing its performance). Edit one, listen to it in Sonic Pi, then make a short take of only what changed:
+
+```
+python Tools/SonicPi/make_render.py KZ_Dombra KZ_Kobyz KZ_Sybyzgy harmony
+```
+
+That writes `render_part.rb` (record it the same way, with `render_part.rb` in the `run_file` line) and
+`render_part_manifest.json`. Cut it with
+`python Tools/SonicPi/cut_take.py "C:/path/to/part.wav" Tools/SonicPi/render_part_manifest.json`;
+only those clips are replaced. Names are the exhibit names (KZ_Dombra, VN_DanBau ...) and the stage stems
+(rhythm, harmony, melody). With no names it rebuilds the full `render_all.rb`.

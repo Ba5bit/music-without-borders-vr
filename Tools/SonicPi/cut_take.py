@@ -1,6 +1,6 @@
 """Cuts the one-take Sonic Pi recording of render_all.rb into the museum's clips.
 
-    python Tools/SonicPi/cut_take.py path/to/recording.wav
+    python Tools/SonicPi/cut_take.py path/to/recording.wav [render_part_manifest.json]
 
 Writes mono 48 kHz 16-bit WAVs to Assets/MusicWithoutBorders/Resources/Sounds/<exhibit>/{perf,note0..}.wav
 and Sounds/Stems/{rhythm,harmony,melody}.wav. The game picks them up by name; nothing in the scene changes.
@@ -15,6 +15,7 @@ from scipy.io import wavfile
 from scipy.signal import resample_poly
 
 RATE = 48000
+STEM_GAIN = 0.707  # measured on the first full take (loudest stem peaked at 0.99)
 here = Path(__file__).resolve().parent
 dest = here.parent.parent / "Assets" / "MusicWithoutBorders" / "Resources" / "Sounds"
 
@@ -73,7 +74,8 @@ def save(rel, y):
 def main():
     if len(sys.argv) < 2:
         sys.exit(__doc__)
-    man = json.loads((here / "render_manifest.json").read_text())
+    # a partial take (render_part.rb) has its own manifest, given as the second argument
+    man = json.loads(Path(sys.argv[2]).read_text() if len(sys.argv) > 2 else (here / "render_manifest.json").read_text())
     x = load(sys.argv[1])
     t0 = find_beep(x)
     expect_end = t0 + int(round(man["end_beep"] * RATE))
@@ -103,7 +105,8 @@ def main():
     for key, items in groups.items():
         # one gain per group, so the notes of an instrument and the three stems keep their balance
         peak = max(float(np.abs(y).max()) for _, y in items) or 1.0
-        gain = (0.7 if key == "Stems" else 0.9) / peak
+        # stems get a fixed gain so a stem recorded later still matches the others' level
+        gain = STEM_GAIN if key == "Stems" else 0.9 / peak
         for name, y in items:
             save(name, y * gain)
             print("  %-26s %5.1f s" % (name, len(y) / RATE))

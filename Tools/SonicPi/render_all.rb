@@ -121,69 +121,155 @@ define :play_hits do |fn, ev|
 end
 
 # ---------------------------------------------------------------- 07_dombra.rb
-DOMBRA = { pluck: true, amp: 0.8, coef: 0.3, noise: 0.9, rel: 0.4, tail: :tri, tail_layers: [[0, 0.2]], slide: 0.05, bend: 2 }
+DOMBRA_LOW = :d3   # lower string
+DOMBRA_HIGH = :g3  # upper string
+define :dombra_string do |n, vel, bright|
+  synth :pluck, note: n, amp: 0.75 * vel, coef: bright ? 0.28 : 0.4, noise_amp: 0.8,
+    release: rt(0.85), pan: rrand(-0.1, 0.1)
+end
+define :dombra_hit do |n, vel = 1.0, up = false, both = true|
+  vel = vel * rrand(0.85, 1.0)
+  pair = if !both then [n]
+         elsif note(n) >= note(DOMBRA_HIGH) then [DOMBRA_LOW, n]   # melody on the upper string, low string open
+         else [n, DOMBRA_HIGH] end                                # melody on the lower string, upper string open
+  pair = pair.reverse if up
+  pair.each_with_index do |m, i|
+    a = (i == 0 || !both) ? 1.0 : 0.7                             # the drone string a little softer
+    time_warp rt(0.011 * i) do
+      dombra_string m, vel * a * (up ? 0.7 : 1.0), up
+    end
+  end
+  synth :noise, amp: 0.05 * vel, attack: 0, sustain: 0, release: rt(0.012), cutoff: 118   # fingernail
+  synth :sine, note: :d2, amp: 0.22 * vel, attack: 0, sustain: 0, release: rt(0.07) unless up   # wooden body knock
+end
+define :dombra_play do |ev|
+  pos = 0.0
+  ev.each do |e|
+    n, b = e[0], e[1]
+    unless n == :r
+      up = (pos % 0.5) != 0
+      accent = (pos % 2) == 0 ? 1.0 : 0.85
+      time_warp rrand(0, 0.008) do
+        dombra_hit n, accent, up
+      end
+    end
+    sleep b
+    pos += b
+  end
+end
 MEL_DOMBRA = [
-  [:a3, 0.5, :p], [:a3, 0.25, :p], [:a3, 0.25, :p], [:c4, 0.5, :p], [:a3, 0.5, :p], [:g3, 0.5, :p],
-  [:g3, 0.25, :p], [:g3, 0.25, :p], [:a3, 1, :p], [:d4, 0.5, :p], [:d4, 0.25, :p], [:c4, 0.25, :p],
-  [:a3, 0.5, :p], [:g3, 0.5, :p], [:f3, 0.5, :p], [:f3, 0.25, :p], [:g3, 0.25, :p], [:a3, 1, :p],
-  [:a3, 0.5, :p], [:a3, 0.25, :p], [:a3, 0.25, :p], [:c4, 0.5, :p], [:d4, 0.5, :p], [:f4, 0.5, :p],
-  [:d4, 0.25, :p], [:c4, 0.25, :p], [:a3, 1, :p], [:g3, 0.5, :p], [:f3, 0.25, :p], [:g3, 0.25, :p],
-  [:a3, 0.5, :p], [:g3, 0.5, :p], [:f3, 0.5, :p], [:d3, 0.25, :p], [:d3, 0.25, :p], [:d3, 1, :p]
+  [:a3, 0.5], [:a3, 0.25], [:a3, 0.25], [:c4, 0.5], [:a3, 0.5], [:g3, 0.5],
+  [:g3, 0.25], [:g3, 0.25], [:a3, 1], [:d4, 0.5], [:d4, 0.25], [:c4, 0.25],
+  [:a3, 0.5], [:g3, 0.5], [:f3, 0.5], [:f3, 0.25], [:g3, 0.25], [:a3, 1],
+  [:a3, 0.5], [:a3, 0.25], [:a3, 0.25], [:c4, 0.5], [:d4, 0.5], [:f4, 0.5],
+  [:d4, 0.25], [:c4, 0.25], [:a3, 1], [:g3, 0.5], [:f3, 0.25], [:g3, 0.25],
+  [:a3, 0.5], [:g3, 0.5], [:f3, 0.5], [:d3, 0.25], [:d3, 0.25], [:d3, 1]
 ]
 NOTES_DOMBRA = [:d3, :e3, :f3, :g3, :a3, :c4, :d4, :e4, :f4, :g4]
 define :notes_dombra do
   use_bpm 60
-  with_fx :reverb, room: 0.4, mix: 0.2 do
-    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
-      NOTES_DOMBRA.each do |n|
-        phrase DOMBRA, [[n, 2, :p]]
-        sleep 1
+  with_fx :reverb, room: 0.35, mix: 0.15 do
+    with_fx :lpf, cutoff: 106 do
+      with_fx :band_eq, freq: hz_to_midi(1100), res: 0.6, db: 3 do
+        with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 5 do
+        NOTES_DOMBRA.each do |n|
+          dombra_hit n, 1.0, false, false
+          sleep 3
+        end
+        end
       end
     end
   end
 end
 define :note_dombra do |n|
   use_bpm 60
-  with_fx :reverb, room: 0.4, mix: 0.2 do
-    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
-      phrase DOMBRA, [[n, 2, :p]]
+  use_random_seed 7
+  with_fx :reverb, room: 0.35, mix: 0.15 do
+    with_fx :lpf, cutoff: 106 do
+      with_fx :band_eq, freq: hz_to_midi(1100), res: 0.6, db: 3 do
+        with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 5 do
+        dombra_hit n, 1.0, false, false
+        end
+      end
     end
   end
 end
 define :perf_dombra do
   use_bpm 150
-  with_fx :reverb, room: 0.4, mix: 0.2 do
-    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
-      in_thread do
-        (MEL_DOMBRA * 5).each do |e|
-          synth :pluck, note: :g3, amp: 0.5, coef: 0.3, release: rt(0.4) unless e[0] == :r
-          sleep e[1]
+  use_random_seed 1
+  with_fx :reverb, room: 0.35, mix: 0.15 do
+    with_fx :lpf, cutoff: 106 do
+      with_fx :band_eq, freq: hz_to_midi(1100), res: 0.6, db: 3 do
+        with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 5 do
+        5.times do
+          dombra_play MEL_DOMBRA
         end
-      end
-      5.times do
-        phrase DOMBRA, MEL_DOMBRA
+        end
       end
     end
   end
 end
 
 # ---------------------------------------------------------------- 08_kobyz.rb
-KOBYZ = { syn: :dsaw, amp: 0.4, att: 0.2, dec: 0, sus_level: 1, rel: 0.4, slide: 0.18, bend: 2, cut: 45, breath: 0.15 }
+define :kobyz_vibrato do |nodes, n, beats, depth|
+  # uneven vibrato, starting after the note has settled: nodes slide around n by +-depth semitones
+  in_thread do
+    sleep [beats * 0.3, 0.4].min
+    t = beats * 0.7
+    while t > 0.12
+      d = depth * rrand(0.6, 1.2)
+      nodes.each { |nd, off| control nd, note: note(n) + off + d }
+      sleep 0.06
+      nodes.each { |nd, off| control nd, note: note(n) + off - d }
+      sleep 0.06
+      t -= 0.12
+    end
+    nodes.each { |nd, off| control nd, note: note(n) + off }
+  end
+end
+define :kobyz_note do |n, beats, from = 0|
+  start = note(n) - from
+  nodes = []
+  nodes << [synth(:dsaw, note: start, detune: 0.15, amp: 0.32, attack: rt(0.15), sustain: beats, release: rt(0.35),
+    cutoff: 95, note_slide: rt(0.06)), 0]
+  nodes << [synth(:saw, note: start + 12, amp: 0.05, attack: rt(0.25), sustain: beats, release: rt(0.3),
+    cutoff: 105, note_slide: rt(0.06)), 12]
+  synth :bnoise, amp: 0.14, attack: rt(0.05), sustain: beats, release: rt(0.3), cutoff: [note(n) + 40, 130].min, res: 0.4  # bow hair
+  synth :bnoise, amp: 0.3, attack: 0, sustain: 0, release: rt(0.07), cutoff: 120                                           # bow change scratch
+  if from > 0
+    in_thread do
+      sleep [beats * 0.25, 0.35].min
+      nodes.each { |nd, off| control nd, note: note(n) + off, note_slide: rt(0.18) }
+    end
+  end
+  kobyz_vibrato nodes, n, beats, 0.3
+end
+define :kobyz_drone do |beats|
+  synth :dsaw, note: :d3, detune: 0.1, amp: 0.13, attack: rt(1.2), sustain: beats, release: rt(1.5), cutoff: 80
+  synth :bnoise, amp: 0.04, attack: rt(1), sustain: beats, release: rt(1), cutoff: 95, res: 0.3
+end
+define :kobyz_play do |ev|
+  ev.each do |e|
+    n, b, k = e[0], e[1], e[2]
+    kobyz_note n, b, (k == :u ? 2 : (k == :l ? 0.5 : 0)) unless n == :r
+    sleep b
+  end
+end
 MEL_KOBYZ = [
   [:d4, 2, :p], [:f4, 1, :l], [:g4, 1, :p], [:a4, 3, :p], [:g4, 0.5, :p], [:f4, 0.5, :l],
-  [:d4, 2, :p], [:c4, 1, :u], [:d4, 2, :p], [:f4, 1, :p], [:a4, 1, :l], [:c5, 2, :p],
-  [:a4, 1, :l], [:g4, 1, :p], [:f4, 1, :l], [:d4, 3, :p]
+  [:d4, 2, :p], [:c4, 1, :u], [:d4, 2, :p], [:f4, 1, :p], [:a4, 1, :l], [:c5, 2, :u],
+  [:a4, 1, :l], [:g4, 1, :p], [:f4, 1, :l], [:d4, 3, :u]
 ]
 NOTES_KOBYZ = [:d4, :f4, :g4, :a4, :c5, :d5, :f5, :g5, :a5, :c6]
 define :notes_kobyz do
   use_bpm 60
   with_fx :reverb, room: 0.6, mix: 0.3 do
-    with_fx :distortion, distort: 0.6, mix: 0.5 do
+    with_fx :distortion, distort: 0.35, mix: 0.35 do
       with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
-        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 5 do
           NOTES_KOBYZ.each do |n|
-            phrase KOBYZ, [[n, 3, :p]]
-            sleep 1
+            kobyz_note n, 2.5, 1
+            sleep 4
           end
         end
       end
@@ -192,11 +278,12 @@ define :notes_kobyz do
 end
 define :note_kobyz do |n|
   use_bpm 60
+  use_random_seed 3
   with_fx :reverb, room: 0.6, mix: 0.3 do
-    with_fx :distortion, distort: 0.6, mix: 0.5 do
+    with_fx :distortion, distort: 0.35, mix: 0.35 do
       with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
-        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
-          phrase KOBYZ, [[n, 3, :p]]
+        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 5 do
+          kobyz_note n, 2.5, 1
         end
       end
     end
@@ -204,15 +291,18 @@ define :note_kobyz do |n|
 end
 define :perf_kobyz do
   use_bpm 58
-  with_fx :reverb, room: 0.6, mix: 0.3 do
-    with_fx :distortion, distort: 0.6, mix: 0.5 do
-      with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
-        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
-          in_thread do
-            synth :dsaw, note: :d2, amp: 0.3, attack: 1, sustain: 2 * MEL_KOBYZ.map { |e| e[1] }.sum, release: 2, cutoff: 80
-          end
-          2.times do
-            phrase KOBYZ, MEL_KOBYZ
+  use_random_seed 2
+  with_fx :reverb, room: 0.7, mix: 0.35 do
+    with_fx :tremolo, phase: 1.6, depth: 0.18, wave: 3 do
+      with_fx :distortion, distort: 0.35, mix: 0.35 do
+        with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
+          with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 5 do
+            in_thread do
+              kobyz_drone 2 * MEL_KOBYZ.map { |e| e[1] }.sum
+            end
+            2.times do
+              kobyz_play MEL_KOBYZ
+            end
           end
         end
       end
@@ -221,8 +311,8 @@ define :perf_kobyz do
 end
 
 # ---------------------------------------------------------------- 09_sybyzgy.rb
-SYBYZGY_HUM = false
-SYBYZGY = { syn: :blade, amp: 0.55, att: 0.06, dec: 0, sus_level: 1, rel: 0.15, slide: 0.08, bend: 2, cut: 25, breath: 0.22 }
+SYBYZGY_HUM = true
+SYBYZGY = { syn: :blade, amp: 0.55, att: 0.06, dec: 0, sus_level: 1, rel: 0.15, slide: 0.08, bend: 2, cut: 18, breath: 0.34 }
 MEL_SYBYZGY = [
   [:a4, 1.5, :u], [:g4, 0.5, :l], [:a4, 1, :p], [:c5, 2, :p], [:a4, 1, :p], [:g4, 1, :l],
   [:f4, 1, :p], [:d4, 3, :p], [:r, 1], [:f4, 1, :p], [:g4, 1, :l], [:a4, 2, :p],
@@ -263,7 +353,7 @@ define :perf_sybyzgy do
         if SYBYZGY_HUM
           in_thread do
             with_fx :vowel, vowel_sound: 1 do
-              synth :saw, note: :d3, amp: 0.15, cutoff: 70, attack: 1, sustain: 2 * MEL_SYBYZGY.map { |e| e[1] }.sum, release: 2
+              synth :saw, note: :d3, amp: 0.11, cutoff: 72, attack: 1, sustain: 2 * MEL_SYBYZGY.map { |e| e[1] }.sum, release: 2
             end
           end
         end
@@ -635,13 +725,27 @@ define :stem_rhythm do
   end
 end
 define :stem_harmony do
+  # the dombra strumming both strings, with the voice from 07_dombra.rb: down on the beat, up between
   use_bpm 90
-  with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
-    STAGE_CHORDS.each do |ch|
-      STAGE_STRUM.each do |b|
-        synth :pluck, note: ch[0], amp: 0.7, coef: 0.3, release: rt(0.6)
-        synth :pluck, note: ch[1], amp: 0.6, coef: 0.3, release: rt(0.6)
-        sleep b
+  use_random_seed 5
+  with_fx :lpf, cutoff: 106 do
+    with_fx :band_eq, freq: hz_to_midi(1100), res: 0.6, db: 3 do
+      with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 5 do
+        STAGE_CHORDS.each do |ch|
+          pos = 0.0
+          STAGE_STRUM.each do |b|
+            up = (pos % 1) != 0
+            pair = up ? ch.reverse : ch
+            pair.each_with_index do |m, i|
+              time_warp rt(0.011 * i) do
+                dombra_string m, (up ? 0.6 : 0.9) * (i == 0 ? 1.0 : 0.8), up
+              end
+            end
+            synth :sine, note: :d2, amp: 0.2, attack: 0, sustain: 0, release: rt(0.07) unless up
+            sleep b
+            pos += b
+          end
+        end
       end
     end
   end

@@ -1,10 +1,18 @@
-"""Builds Tools/SonicPi/render_all.rb and render_manifest.json from Almas's per-instrument Sonic Pi scripts."""
+"""Builds the one-take Sonic Pi script and its manifest from the per-instrument scripts in instruments/.
+
+    python Tools/SonicPi/make_render.py                 -> render_all.rb + render_manifest.json (everything)
+    python Tools/SonicPi/make_render.py KZ_Dombra KZ_Kobyz harmony
+                                                        -> render_part.rb + render_part_manifest.json (only those;
+                                                           "rhythm", "harmony", "melody" pick stage stems)
+"""
 import json, math, re, sys
 from pathlib import Path
 
-src = Path(sys.argv[1])
-out = Path(sys.argv[2])
-out.mkdir(parents=True, exist_ok=True)
+here = Path(__file__).resolve().parent
+src = here / "instruments"
+out = here
+only = sys.argv[1:]
+tag = "part" if only else "all"
 
 HELPERS = {"clampc", "voice", "go", "phrase", "jg_hit", "eunggo_hit", "dongson_hit", "play_hits"}
 
@@ -53,6 +61,10 @@ body = [
     helpers.strip(),
     "",
 ]
+if only:
+    INSTR = [i for i in INSTR if i[0] in only]
+    if "harmony" in only and not any(i[0] == "KZ_Dombra" for i in INSTR):
+        sys.exit("The harmony stem uses the dombra voice: add KZ_Dombra too.")
 for root, f, fn, notes, slot, secs in INSTR:
     body.append(f"# ---------------------------------------------------------------- {f}.rb")
     body.append(strip((src / f"{f}.rb").read_text()))
@@ -72,13 +84,27 @@ define :stem_rhythm do
   end
 end
 define :stem_harmony do
+  # the dombra strumming both strings, with the voice from 07_dombra.rb: down on the beat, up between
   use_bpm 90
-  with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
-    STAGE_CHORDS.each do |ch|
-      STAGE_STRUM.each do |b|
-        synth :pluck, note: ch[0], amp: 0.7, coef: 0.3, release: rt(0.6)
-        synth :pluck, note: ch[1], amp: 0.6, coef: 0.3, release: rt(0.6)
-        sleep b
+  use_random_seed 5
+  with_fx :lpf, cutoff: 106 do
+    with_fx :band_eq, freq: hz_to_midi(1100), res: 0.6, db: 3 do
+      with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 5 do
+        STAGE_CHORDS.each do |ch|
+          pos = 0.0
+          STAGE_STRUM.each do |b|
+            up = (pos % 1) != 0
+            pair = up ? ch.reverse : ch
+            pair.each_with_index do |m, i|
+              time_warp rt(0.011 * i) do
+                dombra_string m, (up ? 0.6 : 0.9) * (i == 0 ? 1.0 : 0.8), up
+              end
+            end
+            synth :sine, note: :d2, amp: 0.2, attack: 0, sustain: 0, release: rt(0.07) unless up
+            sleep b
+            pos += b
+          end
+        end
       end
     end
   end
@@ -127,12 +153,13 @@ for root, f, fn, notes, slot, secs in INSTR:
     add(f"{root}/perf", f"perf_{fn}", math.ceil(secs) + 7, "perf")
     for i, n in enumerate(notes):
         add(f"{root}/note{i}", f"note_{fn} {n}", slot, "note", note=n)
-add("KZ_KorkytAta/perf", "perf_korkyt", 40, "perf")
-add("KZ_KorkytAta/note0", "wind 7", 9, "note", note="wind")
+if not only or "KZ_KorkytAta" in only:
+    add("KZ_KorkytAta/perf", "perf_korkyt", 40, "perf")
+    add("KZ_KorkytAta/note0", "wind 7", 9, "note", note="wind")
 
 # stems: three passes back to back, the middle one is a seamless loop (it carries the tail of the first)
 bar_s = 60 / 90 * 32
-for part in ("rhythm", "harmony", "melody"):
+for part in [p for p in ("rhythm", "harmony", "melody") if not only or p in only]:
     sched.append(f'puts "Stems/{part}"')
     sched.append(f"in_thread do\n  3.times do\n    stem_{part}\n  end\nend")
     total = round(bar_s * 3 + 6, 3)
@@ -146,6 +173,6 @@ end_beep = t
 
 body.append("# ================================================================ schedule")
 body.append("\n".join(sched))
-(out / "render_all.rb").write_text("\n".join(body) + "\n", encoding="utf-8")
-(out / "render_manifest.json").write_text(json.dumps(dict(end_beep=end_beep, clips=clips), indent=1), encoding="utf-8")
+(out / f"render_{tag}.rb").write_text("\n".join(body) + "\n", encoding="utf-8")
+(out / ("render_manifest.json" if tag == "all" else "render_part_manifest.json")).write_text(json.dumps(dict(end_beep=end_beep, clips=clips), indent=1), encoding="utf-8")
 print("clips", len(clips), "minutes %.1f" % (end_beep / 60))

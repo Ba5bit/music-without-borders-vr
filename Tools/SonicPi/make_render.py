@@ -41,6 +41,8 @@ stage = (src / "00_stage_build_a_band.rb").read_text()
 helpers = stage[: stage.index("DANBAU = ")]
 
 # these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
+# these circle notes are cut from the real recordings: never render or cut over them either
+REAL_NOTES = {"KZ_Sybyzgy", "VN_DanNhi"}
 REAL_PERF = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
 
 # root object in the scene -> (script, note function, notes, note slot s, perf seconds)
@@ -160,7 +162,7 @@ def add(name, call, length, kind, **extra):
 for root, f, fn, notes, slot, secs in INSTR:
     if not notes_only and root not in REAL_PERF:
         add(f"{root}/perf", f"perf_{fn}", math.ceil(secs) + 7, "perf")
-    for i, n in enumerate(notes):
+    for i, n in enumerate(notes if root not in REAL_NOTES else []):
         add(f"{root}/note{i}", f"note_{fn} {n}", slot, "note", note=n)
 # (no Korkyt Ata: it is not in the scene)
 

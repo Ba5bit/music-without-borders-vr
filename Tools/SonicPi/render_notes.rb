@@ -938,36 +938,6 @@ in_thread do
   note_kobyz :d5
 end
 sleep 6
-puts "KZ_Sybyzgy/note0"
-in_thread do
-  note_sybyzgy :d4
-end
-sleep 6
-puts "KZ_Sybyzgy/note1"
-in_thread do
-  note_sybyzgy :f4
-end
-sleep 6
-puts "KZ_Sybyzgy/note2"
-in_thread do
-  note_sybyzgy :g4
-end
-sleep 6
-puts "KZ_Sybyzgy/note3"
-in_thread do
-  note_sybyzgy :a4
-end
-sleep 6
-puts "KZ_Sybyzgy/note4"
-in_thread do
-  note_sybyzgy :c5
-end
-sleep 6
-puts "KZ_Sybyzgy/note5"
-in_thread do
-  note_sybyzgy :d5
-end
-sleep 6
 puts "KR_Eunggo/note0"
 in_thread do
   note_eunggo :C
@@ -1128,36 +1098,6 @@ in_thread do
   note_dannguyet :d5
 end
 sleep 5
-puts "VN_DanNhi/note0"
-in_thread do
-  note_dannhi :d4
-end
-sleep 6
-puts "VN_DanNhi/note1"
-in_thread do
-  note_dannhi :e4
-end
-sleep 6
-puts "VN_DanNhi/note2"
-in_thread do
-  note_dannhi :g4
-end
-sleep 6
-puts "VN_DanNhi/note3"
-in_thread do
-  note_dannhi :a4
-end
-sleep 6
-puts "VN_DanNhi/note4"
-in_thread do
-  note_dannhi :b4
-end
-sleep 6
-puts "VN_DanNhi/note5"
-in_thread do
-  note_dannhi :d5
-end
-sleep 6
 puts "VN_DongSonDrum/note0"
 in_thread do
   note_dongson :C

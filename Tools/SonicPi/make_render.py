@@ -42,7 +42,7 @@ helpers = stage[: stage.index("DANBAU = ")]
 
 # these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
 # these circle notes are cut from the real recordings: never render or cut over them either
-REAL_NOTES = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanNhi", "KR_Geomungo", "VN_DanBau"}
+REAL_NOTES = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanNhi", "KR_Geomungo", "VN_DanBau", "KR_Haegeum"}
 # these stage stems are built from real notes by Tools/RealNotes/stage_stems.py
 REAL_STEMS = {"harmony", "melody"}
 REAL_PERF = {"KR_Haegeum", "KR_Geomungo", "VN_DanBau", "KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}

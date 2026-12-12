@@ -19,7 +19,7 @@ Each one was trimmed to about 55 s from the start of the piece.
 | Dan nhi (VN_DanNhi) | unknown title | Đàn Nhị.mp3 | not yet given, educational use |
 | Dan nguyet (VN_DanNguyet) | unknown title | Đàn Nguyệt.mp3 | not yet given, educational use |
 
-Still synthetic (made with the Sonic Pi scripts in Tools/SonicPi): Dong Son drum and eunggo (no recording found). The haegeum notes stay synthetic: its recording has accompaniment under every note.
+Still synthetic (made with the Sonic Pi scripts in Tools/SonicPi): Dong Son drum and eunggo (no recording found).
 
 ## Notes and Build a Band stems
 
@@ -27,6 +27,7 @@ The sybyzgy and dan nhi circle notes are single notes cut from the Omir Tolgauy 
 and the dombra and kobyz circle notes from two note-by-note clips Almas supplied ("dombyra notes.mp3",
 "qobyz notes.mp3", source and licence not given). The geomungo notes come from the Arirang recording and from "Pink Venom" played on geomungo by Geomungo Turtle
 (Pink Venom BLACKPINK 10 Years of Soul Day 39 _ 100 - Geomungo_Turtle.mp3), the dan bau notes from the lewdite recording.
+The haegeum notes come from "Haegeum Sanjo - kjkj927.mp3" (source and licence not given).
 Same educational-use terms; each tuned by up to a few
 semitones to the circle's notes.
 The Build a Band harmony (dombra) and melody (dan bau) stems are sequenced from those real dombra and dan bau notes

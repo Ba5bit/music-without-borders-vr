@@ -888,36 +888,6 @@ in_thread do
   note_eunggo :S
 end
 sleep 5
-puts "KR_Haegeum/note0"
-in_thread do
-  note_haegeum :c5
-end
-sleep 6
-puts "KR_Haegeum/note1"
-in_thread do
-  note_haegeum :d5
-end
-sleep 6
-puts "KR_Haegeum/note2"
-in_thread do
-  note_haegeum :e5
-end
-sleep 6
-puts "KR_Haegeum/note3"
-in_thread do
-  note_haegeum :g5
-end
-sleep 6
-puts "KR_Haegeum/note4"
-in_thread do
-  note_haegeum :a5
-end
-sleep 6
-puts "KR_Haegeum/note5"
-in_thread do
-  note_haegeum :c6
-end
-sleep 6
 puts "VN_DanTranh/note0"
 in_thread do
   note_dantranh :d4

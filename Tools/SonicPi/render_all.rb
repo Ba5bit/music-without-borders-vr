@@ -893,11 +893,6 @@ in_thread do
   note_eunggo :S
 end
 sleep 5
-puts "KR_Haegeum/perf"
-in_thread do
-  perf_haegeum
-end
-sleep 45
 puts "KR_Haegeum/note0"
 in_thread do
   note_haegeum :c5

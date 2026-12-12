@@ -12,13 +12,14 @@ Each one was trimmed to about 55 s from the start of the piece.
 | Kobyz (KZ_Kobyz) | Qobyz | Qobyz.mp3 | not yet given, educational use |
 | Sybyzgy (KZ_Sybyzgy) | Omir Tolgauy | Omir Tolgauy-Sybyzgy.mp3 | not yet given, educational use |
 | Geomungo (KR_Geomungo) | Arirang, played by Do Sujin | 아리랑 거문고 연주 geomungo - 도수진.mp3 | not yet given, educational use |
+| Haegeum (KR_Haegeum) | unknown title | haegeum.mp3 | not yet given, educational use |
 | Dan bau (VN_DanBau) | The Dan Bau, by lewdite | The Dan Bau - lewdite.mp3 | not yet given, educational use |
 | Divine Bell (KR_Bell) | Korean Bell (also the strike sound) | 474949__sarena6487528__korean-bell.wav | Freesound 474949 by sarena6487528, CC0 |
 | Dan tranh (VN_DanTranh) | unknown title | đàn tranh.mp3 | not yet given, educational use |
 | Dan nhi (VN_DanNhi) | unknown title | Đàn Nhị.mp3 | not yet given, educational use |
 | Dan nguyet (VN_DanNguyet) | unknown title | Đàn Nguyệt.mp3 | not yet given, educational use |
 
-Still synthetic (made with the Sonic Pi scripts in Tools/SonicPi): Dong Son drum, and for now haegeum and eunggo.
+Still synthetic (made with the Sonic Pi scripts in Tools/SonicPi): Dong Son drum and eunggo (no recording found). The haegeum notes stay synthetic: its recording has accompaniment under every note.
 
 ## Notes and Build a Band stems
 

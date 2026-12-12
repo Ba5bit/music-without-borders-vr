@@ -39,4 +39,4 @@ Each slide shows its credit; keep this list with the project, and keep CC BY-SA 
 | Đàn nhị | [Wikipedia](https://en.wikipedia.org/wiki/%C4%90%C3%A0n_nh%E1%BB%8B) |
 | Đông Sơn drum | [Vietnam National Museum of History; The Met (use)](https://baotanglichsu.vn/en/Articles/1004/73640/national-treasures-the-ngoc-lu-drum.html) |
 
-The wall posters, the map and the Korean folding screen in the rooms are drawings made by `Blender/scripts/make_pictures.py`.
+The wall posters, the map and the Korean folding screen in the rooms are drawings made for the project by a script (it was in `Blender/scripts/make_pictures.py`, now only in the repository history).

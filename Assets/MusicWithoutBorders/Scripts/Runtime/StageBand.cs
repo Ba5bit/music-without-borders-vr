@@ -8,8 +8,8 @@ namespace MusicWithoutBorders
     /// Build a Band: three stems start together at volume 0 on the same DSP clock, so they never drift.
     /// Placing an instrument on its pad fades its stem in; lifting it fades it out. All three pads filled
     /// triggers the finale (hall lights up, banner + "cousins" panel).
-    /// Stems: drop Daniel's 3 WAVs (48 kHz, same length, 8 bars at 90 BPM) into the slots; empty slots use
-    /// procedural placeholder loops.
+    /// Stems: the slots, else Resources/Sounds/Stems/{rhythm,harmony,melody} (48 kHz, same length, 8 bars at 90 BPM,
+    /// recorded from the Sonic Pi stage script), else procedural placeholder loops.
     /// </summary>
     public class StageBand : MonoBehaviour
     {
@@ -76,7 +76,8 @@ namespace MusicWithoutBorders
                 go.transform.SetParent(transform, false);
                 go.transform.localPosition = Vector3.up * 2f;
                 p.source = go.AddComponent<AudioSource>();
-                p.source.clip = p.stem != null ? p.stem : ProceduralAudio.Stem(p.role);
+                var clip = p.stem != null ? p.stem : InstrumentSounds.Stem(p.role); // recorded from the Sonic Pi stage script
+                p.source.clip = clip != null ? clip : ProceduralAudio.Stem(p.role);
                 p.source.loop = true;
                 p.source.volume = 0f;
                 p.source.spatialBlend = 0.6f;

@@ -94,12 +94,12 @@ namespace MusicWithoutBorders
             Button(rt, "▶ Sound", new Rect(20, H - 88, bw, 38), () => audioTarget?.PlaySample());
             Button(rt, "▶ Performance", new Rect(30 + bw, H - 88, bw, 38), () => audioTarget?.TogglePerformance());
             if (isHero) Button(rt, "Send to stage ▶", new Rect(40 + 2 * bw, H - 88, bw, 38), () => HeroInstrument.SendToStage(exhibitId));
-            string[] notes = { "D", "E", "F#", "A", "B", "D'" };
-            float nw = (W - 40 - 5 * 6) / 6f;
+            string[] notes = audioTarget ? audioTarget.NoteNames : InstrumentPlayer.Notes;
+            float nw = (W - 40 - (notes.Length - 1) * 6) / notes.Length;
             for (int i = 0; i < notes.Length; i++)
             {
                 int deg = i;
-                Button(rt, notes[i], new Rect(20 + i * (nw + 6), H - 44, nw, 34), () => audioTarget?.PlayScaleDegree(deg), 18);
+                Button(rt, notes[i], new Rect(20 + i * (nw + 6), H - 44, nw, 34), () => audioTarget?.PlayScaleDegree(deg), notes[i].Length > 2 ? 15 : 18);
             }
         }
 

@@ -1,0 +1,1041 @@
+# Music Without Borders: renders every instrument in ONE take.
+# Generated from the per-instrument scripts. Steps: press Rec, then Run, wait until it prints DONE,
+# press Rec again and save the WAV. Do not touch the timing: the cutter finds every clip by its time.
+
+PLACED = { vn: true, kz: true, kr: true }
+
+define :clampc do |x|
+  [[x, 20].max, 130].min
+end
+
+define :voice do |o, n, len|
+  nodes = []
+  if o[:pluck]
+    synth :pluck, note: n, amp: o[:amp], coef: o[:coef], noise_amp: o[:noise], release: rt(o[:rel])
+    sample :drum_tom_lo_soft, rate: 1.5, amp: o[:knock] if o[:knock]
+    o[:tail_layers].each do |off, a|
+      nodes << [synth(o[:tail], note: note(n) + off, amp: o[:amp] * a, attack: 0.005, sustain: 0,
+        release: [len, rt(o[:rel])].max + rt(0.3), note_slide: rt(o[:slide])), off]
+    end
+  else
+    if o[:breath]
+      synth :bnoise, amp: o[:breath], attack: rt(0.05), sustain: len, release: rt(0.15),
+        cutoff: clampc(note(n) + 24), res: 0.2
+    end
+    (o[:layers] || [[0, 1]]).each do |off, a|
+      nodes << [synth(o[:syn], note: note(n) + off, amp: o[:amp] * a, attack: rt(o[:att]), decay: rt(o[:dec]),
+        decay_level: 1, sustain_level: o[:sus_level], sustain: len, release: rt(o[:rel]),
+        note_slide: rt(o[:slide]), cutoff: clampc(note(n) + off + o[:cut])), off]
+    end
+  end
+  nodes
+end
+
+define :go do |nodes, p|
+  nodes.each do |nd, off|
+    control nd, note: note(p) + off
+  end
+end
+
+define :phrase do |o, ev|
+  s = nil
+  ev.each_with_index do |e, i|
+    n = e[0]
+    b = e[1]
+    t = e[2] || :p
+    if n == :r
+      sleep b
+    elsif t == :l && s
+      go s, n
+      sleep b
+    elsif t == :t
+      (b / 0.125).to_i.times do
+        voice o, n, 0.125
+        sleep 0.125
+      end
+    else
+      len = b
+      j = i + 1
+      while j < ev.length && ev[j][2] == :l
+        len += ev[j][1]
+        j += 1
+      end
+      if t == :u
+        s = voice o, note(n) - 1.5, len
+        sleep 0.02
+        go s, n
+        sleep b - 0.02
+      else
+        s = voice o, n, len
+        if t == :n
+          sleep b * 0.3
+          go s, note(n) + o[:bend]
+          sleep b * 0.35
+          go s, n
+          sleep b * 0.35
+        elsif t == :f
+          sleep b * 0.6
+          go s, note(n) - 2
+          sleep b * 0.4
+        else
+          sleep b
+        end
+      end
+    end
+  end
+end
+define :jg_hit do |h|
+  sample :drum_tom_lo_hard, rate: 0.75, amp: 1.2 if h == :K || h == :B
+  sample :drum_tom_hi_hard, rate: 1.35, amp: 0.7 if h == :D || h == :B
+  if h == :R
+    5.times do |i|
+      sample :drum_tom_hi_soft, rate: 1.4, amp: 0.3 + 0.1 * i
+      sleep 0.045
+    end
+  end
+end
+define :eunggo_hit do |h|
+  a = (h == :S) ? 0.45 : 1.0
+  sample :drum_bass_hard, rate: 0.7, amp: 1.2 * a
+  sample :drum_tom_lo_hard, rate: 0.55, amp: 0.8 * a
+end
+define :dongson_hit do |h|
+  if h == :E
+    synth :pretty_bell, note: :a3, amp: 0.5, release: 1.5
+    sample :drum_cymbal_soft, rate: 0.5, amp: 0.25
+  else
+    synth :pretty_bell, note: :d2, amp: 0.7, release: 3.5
+    synth :pretty_bell, note: :g2, amp: 0.25, release: 2.5
+    sample :drum_bass_hard, rate: 0.6, amp: 1.0
+  end
+end
+define :play_hits do |fn, ev|
+  ev.each do |h, b|
+    unless h == :r
+      jg_hit h if fn == :jg_hit
+      eunggo_hit h if fn == :eunggo_hit
+      dongson_hit h if fn == :dongson_hit
+    end
+    sleep b
+  end
+end
+
+# ---------------------------------------------------------------- 07_dombra.rb
+DOMBRA = { pluck: true, amp: 0.8, coef: 0.3, noise: 0.9, rel: 0.4, tail: :tri, tail_layers: [[0, 0.2]], slide: 0.05, bend: 2 }
+MEL_DOMBRA = [
+  [:a3, 0.5, :p], [:a3, 0.25, :p], [:a3, 0.25, :p], [:c4, 0.5, :p], [:a3, 0.5, :p], [:g3, 0.5, :p],
+  [:g3, 0.25, :p], [:g3, 0.25, :p], [:a3, 1, :p], [:d4, 0.5, :p], [:d4, 0.25, :p], [:c4, 0.25, :p],
+  [:a3, 0.5, :p], [:g3, 0.5, :p], [:f3, 0.5, :p], [:f3, 0.25, :p], [:g3, 0.25, :p], [:a3, 1, :p],
+  [:a3, 0.5, :p], [:a3, 0.25, :p], [:a3, 0.25, :p], [:c4, 0.5, :p], [:d4, 0.5, :p], [:f4, 0.5, :p],
+  [:d4, 0.25, :p], [:c4, 0.25, :p], [:a3, 1, :p], [:g3, 0.5, :p], [:f3, 0.25, :p], [:g3, 0.25, :p],
+  [:a3, 0.5, :p], [:g3, 0.5, :p], [:f3, 0.5, :p], [:d3, 0.25, :p], [:d3, 0.25, :p], [:d3, 1, :p]
+]
+NOTES_DOMBRA = [:d3, :e3, :f3, :g3, :a3, :c4, :d4, :e4, :f4, :g4]
+define :notes_dombra do
+  use_bpm 60
+  with_fx :reverb, room: 0.4, mix: 0.2 do
+    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
+      NOTES_DOMBRA.each do |n|
+        phrase DOMBRA, [[n, 2, :p]]
+        sleep 1
+      end
+    end
+  end
+end
+define :note_dombra do |n|
+  use_bpm 60
+  with_fx :reverb, room: 0.4, mix: 0.2 do
+    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
+      phrase DOMBRA, [[n, 2, :p]]
+    end
+  end
+end
+define :perf_dombra do
+  use_bpm 150
+  with_fx :reverb, room: 0.4, mix: 0.2 do
+    with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
+      in_thread do
+        (MEL_DOMBRA * 5).each do |e|
+          synth :pluck, note: :g3, amp: 0.5, coef: 0.3, release: rt(0.4) unless e[0] == :r
+          sleep e[1]
+        end
+      end
+      5.times do
+        phrase DOMBRA, MEL_DOMBRA
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 08_kobyz.rb
+KOBYZ = { syn: :dsaw, amp: 0.4, att: 0.2, dec: 0, sus_level: 1, rel: 0.4, slide: 0.18, bend: 2, cut: 45, breath: 0.15 }
+MEL_KOBYZ = [
+  [:d4, 2, :p], [:f4, 1, :l], [:g4, 1, :p], [:a4, 3, :p], [:g4, 0.5, :p], [:f4, 0.5, :l],
+  [:d4, 2, :p], [:c4, 1, :u], [:d4, 2, :p], [:f4, 1, :p], [:a4, 1, :l], [:c5, 2, :p],
+  [:a4, 1, :l], [:g4, 1, :p], [:f4, 1, :l], [:d4, 3, :p]
+]
+NOTES_KOBYZ = [:d4, :f4, :g4, :a4, :c5, :d5, :f5, :g5, :a5, :c6]
+define :notes_kobyz do
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :distortion, distort: 0.6, mix: 0.5 do
+      with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
+          NOTES_KOBYZ.each do |n|
+            phrase KOBYZ, [[n, 3, :p]]
+            sleep 1
+          end
+        end
+      end
+    end
+  end
+end
+define :note_kobyz do |n|
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :distortion, distort: 0.6, mix: 0.5 do
+      with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
+          phrase KOBYZ, [[n, 3, :p]]
+        end
+      end
+    end
+  end
+end
+define :perf_kobyz do
+  use_bpm 58
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :distortion, distort: 0.6, mix: 0.5 do
+      with_fx :band_eq, freq: hz_to_midi(630), res: 0.5, db: 6 do
+        with_fx :band_eq, freq: hz_to_midi(1195), res: 0.5, db: 6 do
+          in_thread do
+            synth :dsaw, note: :d2, amp: 0.3, attack: 1, sustain: 2 * MEL_KOBYZ.map { |e| e[1] }.sum, release: 2, cutoff: 80
+          end
+          2.times do
+            phrase KOBYZ, MEL_KOBYZ
+          end
+        end
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 09_sybyzgy.rb
+SYBYZGY_HUM = false
+SYBYZGY = { syn: :blade, amp: 0.55, att: 0.06, dec: 0, sus_level: 1, rel: 0.15, slide: 0.08, bend: 2, cut: 25, breath: 0.22 }
+MEL_SYBYZGY = [
+  [:a4, 1.5, :u], [:g4, 0.5, :l], [:a4, 1, :p], [:c5, 2, :p], [:a4, 1, :p], [:g4, 1, :l],
+  [:f4, 1, :p], [:d4, 3, :p], [:r, 1], [:f4, 1, :p], [:g4, 1, :l], [:a4, 2, :p],
+  [:c5, 1, :p], [:a4, 1, :l], [:g4, 1, :p], [:d4, 4, :f]
+]
+NOTES_SYBYZGY = [:d4, :f4, :g4, :a4, :c5, :d5, :f5, :g5]
+define :notes_sybyzgy do
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 5.4, vibrato_depth: 0.1, vibrato_delay: 0.25, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    with_fx :band_eq, freq: hz_to_midi(834), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(1561), res: 0.6, db: 5 do
+        NOTES_SYBYZGY.each do |n|
+          phrase SYBYZGY, [[n, 3, :p]]
+          sleep 1
+        end
+      end
+    end
+  end
+end
+define :note_sybyzgy do |n|
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 5.4, vibrato_depth: 0.1, vibrato_delay: 0.25, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    with_fx :band_eq, freq: hz_to_midi(834), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(1561), res: 0.6, db: 5 do
+        phrase SYBYZGY, [[n, 3, :p]]
+      end
+    end
+  end
+end
+define :perf_sybyzgy do
+  use_bpm 80
+  use_synth_defaults vibrato_rate: 5.4, vibrato_depth: 0.1, vibrato_delay: 0.25, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    with_fx :band_eq, freq: hz_to_midi(834), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(1561), res: 0.6, db: 5 do
+        if SYBYZGY_HUM
+          in_thread do
+            with_fx :vowel, vowel_sound: 1 do
+              synth :saw, note: :d3, amp: 0.15, cutoff: 70, attack: 1, sustain: 2 * MEL_SYBYZGY.map { |e| e[1] }.sum, release: 2
+            end
+          end
+        end
+        2.times do
+          phrase SYBYZGY, MEL_SYBYZGY
+        end
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 11_eunggo.rb
+MEL_EUNGGO = [
+  [:C, 2], [:S, 1], [:S, 1], [:C, 2], [:r, 2], [:C, 1], [:S, 1], [:C, 2]
+]
+define :notes_eunggo do
+  use_bpm 60
+  [:C, :S].each do |h|
+    eunggo_hit h
+    sleep 2
+  end
+end
+define :note_eunggo do |h|
+  eunggo_hit h
+end
+define :perf_eunggo do
+  use_bpm 50
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    3.times do
+      play_hits :eunggo_hit, MEL_EUNGGO
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 05_geomungo.rb
+GEOMUNGO = { pluck: true, amp: 1.0, coef: 0.5, noise: 0.95, rel: 0.8, tail: :sine, tail_layers: [[0, 0.4], [12, 0.35]], slide: 0.26, bend: 2, knock: 0.35 }
+MEL_GEOMUNGO = [
+  [:g2, 2, :p], [:c3, 1, :u], [:d3, 1, :p], [:e3, 2, :n], [:d3, 1, :p], [:c3, 0.5, :p],
+  [:a2, 0.5, :l], [:g2, 2, :p], [:r, 1], [:d3, 1, :p], [:c3, 1, :f], [:a2, 1, :p],
+  [:g2, 3, :p]
+]
+NOTES_GEOMUNGO = [:e2, :g2, :a2, :c3, :d3, :e3, :g3, :a3]
+define :notes_geomungo do
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
+      NOTES_GEOMUNGO.each do |n|
+        phrase GEOMUNGO, [[n, 3, :p]]
+        sleep 1
+      end
+    end
+  end
+end
+define :note_geomungo do |n|
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
+      phrase GEOMUNGO, [[n, 3, :p]]
+    end
+  end
+end
+define :perf_geomungo do
+  use_bpm 58
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(382), res: 0.6, db: 5 do
+      2.times do
+        phrase GEOMUNGO, MEL_GEOMUNGO
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 06_haegeum.rb
+HAEGEUM = { syn: :blade, amp: 0.55, att: 0.05, dec: 0, sus_level: 1, rel: 0.2, slide: 0.16, bend: 2.5, cut: 30 }
+MEL_HAEGEUM = [
+  [:a5, 1.5, :p], [:c6, 0.5, :l], [:d6, 2, :n], [:e6, 1, :u], [:d6, 0.5, :p], [:c6, 0.5, :l],
+  [:a5, 2, :f], [:g5, 1, :u], [:a5, 1, :l], [:c6, 1, :p], [:d6, 1, :n], [:a5, 3, :f]
+]
+NOTES_HAEGEUM = [:g4, :a4, :c5, :d5, :e5, :g5, :a5, :c6, :d6, :e6]
+define :notes_haegeum do
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 4, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :distortion, distort: 0.15, mix: 0.25 do
+      with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 9 do
+        with_fx :band_eq, freq: hz_to_midi(3000), res: 0.5, db: 7 do
+          NOTES_HAEGEUM.each do |n|
+            phrase HAEGEUM, [[n, 3, :p]]
+            sleep 1
+          end
+        end
+      end
+    end
+  end
+end
+define :note_haegeum do |n|
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 4, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :distortion, distort: 0.15, mix: 0.25 do
+      with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 9 do
+        with_fx :band_eq, freq: hz_to_midi(3000), res: 0.5, db: 7 do
+          phrase HAEGEUM, [[n, 3, :p]]
+        end
+      end
+    end
+  end
+end
+define :perf_haegeum do
+  use_bpm 96
+  use_synth_defaults vibrato_rate: 4, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :distortion, distort: 0.15, mix: 0.25 do
+      with_fx :band_eq, freq: hz_to_midi(1520), res: 0.5, db: 9 do
+        with_fx :band_eq, freq: hz_to_midi(3000), res: 0.5, db: 7 do
+          4.times do
+            phrase HAEGEUM, MEL_HAEGEUM
+          end
+        end
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 01_danbau.rb
+DANBAU = { syn: :blade, amp: 0.55, att: 0.005, dec: 0.25, sus_level: 0.55, rel: 0.9, slide: 0.15, bend: 2, cut: 2,
+  layers: [[0, 1], [12, 0.95], [19, 0.05]] }
+MEL_DANBAU = [
+  [:d5, 1, :u], [:a4, 0.5, :p], [:b4, 0.5, :l], [:d5, 2, :p], [:e5, 1, :n], [:d5, 0.5, :p],
+  [:b4, 0.5, :l], [:a4, 2, :p], [:r, 0.5], [:g4, 0.5, :p], [:a4, 1, :l], [:b4, 1, :p],
+  [:a4, 0.5, :p], [:g4, 0.5, :l], [:e4, 2, :f], [:r, 0.5], [:d4, 0.5, :p], [:e4, 0.5, :p],
+  [:g4, 0.5, :l], [:a4, 1, :n], [:b4, 1, :p], [:d5, 1.5, :p], [:b4, 0.5, :l], [:a4, 1, :p],
+  [:g4, 0.5, :p], [:e4, 0.5, :l], [:d4, 3, :p]
+]
+NOTES_DANBAU = [:d4, :e4, :fs4, :g4, :a4, :b4, :d5, :e5, :fs5, :g5, :a5, :b5, :d6]
+define :notes_danbau do
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 4.5, vibrato_depth: 0.3, vibrato_delay: 0.15, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    NOTES_DANBAU.each do |n|
+      phrase DANBAU, [[n, 3, :p]]
+      sleep 1
+    end
+  end
+end
+define :note_danbau do |n|
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 4.5, vibrato_depth: 0.3, vibrato_delay: 0.15, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    phrase DANBAU, [[n, 3, :p]]
+  end
+end
+define :perf_danbau do
+  use_bpm 72
+  use_synth_defaults vibrato_rate: 4.5, vibrato_depth: 0.3, vibrato_delay: 0.15, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.35 do
+    2.times do
+      phrase DANBAU, MEL_DANBAU
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 02_dantranh.rb
+DANTRANH = { pluck: true, amp: 0.8, coef: 0.08, noise: 0.6, rel: 2.5, tail: :tri, tail_layers: [[0, 0.25]], slide: 0.08, bend: 2 }
+MEL_DANTRANH = [
+  [:d4, 0.125, :p], [:e4, 0.125, :p], [:g4, 0.125, :p], [:a4, 0.125, :p], [:b4, 0.125, :p], [:d5, 0.125, :p],
+  [:e5, 0.125, :p], [:g5, 0.125, :p], [:a5, 1, :p], [:g5, 0.5, :p], [:e5, 0.5, :p], [:d5, 1, :n],
+  [:b4, 0.5, :p], [:a4, 0.5, :p], [:g4, 1, :p], [:e4, 0.5, :p], [:g4, 0.5, :p], [:a4, 1, :n],
+  [:d5, 1, :p], [:g5, 0.125, :p], [:e5, 0.125, :p], [:d5, 0.125, :p], [:b4, 0.125, :p], [:a4, 0.125, :p],
+  [:g4, 0.125, :p], [:e4, 0.125, :p], [:d4, 0.125, :p], [:e4, 0.5, :p], [:g4, 0.5, :p], [:a4, 1, :n],
+  [:b4, 0.5, :p], [:a4, 0.5, :p], [:g4, 1, :p], [:e4, 0.5, :p], [:d4, 0.5, :p], [:e4, 1, :n],
+  [:d4, 3, :p]
+]
+NOTES_DANTRANH = [:d4, :e4, :g4, :a4, :b4, :d5, :e5, :g5, :a5, :b5, :d6]
+define :notes_dantranh do
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(420), res: 0.6, db: 3 do
+      NOTES_DANTRANH.each do |n|
+        phrase DANTRANH, [[n, 3, :p]]
+        sleep 1
+      end
+    end
+  end
+end
+define :note_dantranh do |n|
+  use_bpm 60
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(420), res: 0.6, db: 3 do
+      phrase DANTRANH, [[n, 3, :p]]
+    end
+  end
+end
+define :perf_dantranh do
+  use_bpm 76
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(420), res: 0.6, db: 3 do
+      3.times do
+        phrase DANTRANH, MEL_DANTRANH
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 03_dannguyet.rb
+DANNGUYET = { pluck: true, amp: 0.9, coef: 0.12, noise: 0.75, rel: 0.55, tail: :tri, tail_layers: [[0, 0.3]], slide: 0.06, bend: 2.5 }
+MEL_DANNGUYET = [
+  [:a3, 0.5, :p], [:b3, 0.5, :p], [:d4, 0.5, :p], [:e4, 0.5, :p], [:d4, 1, :n], [:b3, 0.5, :p],
+  [:a3, 0.5, :p], [:g3, 0.5, :p], [:a3, 0.5, :p], [:b3, 1, :p], [:a3, 1, :t], [:d4, 0.5, :p],
+  [:d4, 0.5, :p], [:e4, 0.5, :p], [:g4, 0.5, :p], [:e4, 1, :n], [:d4, 0.5, :p], [:b3, 0.5, :p],
+  [:a3, 1, :p], [:b3, 0.5, :p], [:d4, 0.5, :p], [:a3, 2, :t]
+]
+NOTES_DANNGUYET = [:d3, :e3, :g3, :a3, :b3, :d4, :e4, :g4, :a4]
+define :notes_dannguyet do
+  use_bpm 60
+  with_fx :reverb, room: 0.4, mix: 0.25 do
+    with_fx :band_eq, freq: hz_to_midi(333), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(866), res: 0.6, db: 4 do
+        NOTES_DANNGUYET.each do |n|
+          phrase DANNGUYET, [[n, 2, :p]]
+          sleep 1
+        end
+      end
+    end
+  end
+end
+define :note_dannguyet do |n|
+  use_bpm 60
+  with_fx :reverb, room: 0.4, mix: 0.25 do
+    with_fx :band_eq, freq: hz_to_midi(333), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(866), res: 0.6, db: 4 do
+        phrase DANNGUYET, [[n, 2, :p]]
+      end
+    end
+  end
+end
+define :perf_dannguyet do
+  use_bpm 130
+  with_fx :reverb, room: 0.4, mix: 0.25 do
+    with_fx :band_eq, freq: hz_to_midi(333), res: 0.6, db: 5 do
+      with_fx :band_eq, freq: hz_to_midi(866), res: 0.6, db: 4 do
+        5.times do
+          phrase DANNGUYET, MEL_DANNGUYET
+        end
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 04_dannhi.rb
+DANNHI = { syn: :blade, amp: 0.6, att: 0.08, dec: 0, sus_level: 1, rel: 0.2, slide: 0.1, bend: 2, cut: 40 }
+MEL_DANNHI = [
+  [:a4, 1.5, :p], [:b4, 0.5, :l], [:a4, 0.5, :l], [:g4, 0.5, :p], [:e4, 2, :p], [:g4, 0.5, :u],
+  [:a4, 0.5, :l], [:d5, 2, :p], [:b4, 0.5, :l], [:a4, 0.5, :l], [:g4, 1, :p], [:e4, 0.5, :p],
+  [:g4, 0.5, :l], [:a4, 1, :n], [:g4, 0.5, :p], [:e4, 0.5, :l], [:d4, 3, :f]
+]
+NOTES_DANNHI = [:d4, :e4, :g4, :a4, :b4, :d5, :e5, :g5, :a5]
+define :notes_dannhi do
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 5, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 8 do
+      with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 4 do
+        NOTES_DANNHI.each do |n|
+          phrase DANNHI, [[n, 3, :p]]
+          sleep 1
+        end
+      end
+    end
+  end
+end
+define :note_dannhi do |n|
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 5, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 8 do
+      with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 4 do
+        phrase DANNHI, [[n, 3, :p]]
+      end
+    end
+  end
+end
+define :perf_dannhi do
+  use_bpm 60
+  use_synth_defaults vibrato_rate: 5, vibrato_depth: 0.14, vibrato_delay: 0.2, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.5, mix: 0.3 do
+    with_fx :band_eq, freq: hz_to_midi(1760), res: 0.5, db: 8 do
+      with_fx :band_eq, freq: hz_to_midi(543), res: 0.6, db: 4 do
+        2.times do
+          phrase DANNHI, MEL_DANNHI
+        end
+      end
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 12_dongson.rb
+MEL_DONGSON = [
+  [:C, 2], [:E, 1], [:E, 1], [:C, 2], [:r, 2], [:C, 1], [:E, 0.5], [:E, 0.5],
+  [:E, 1], [:C, 3]
+]
+define :notes_dongson do
+  use_bpm 60
+  [:C, :E].each do |h|
+    dongson_hit h
+    sleep 2
+  end
+end
+define :note_dongson do |h|
+  dongson_hit h
+end
+define :perf_dongson do
+  use_bpm 72
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    3.times do
+      play_hits :dongson_hit, MEL_DONGSON
+    end
+  end
+end
+
+# ---------------------------------------------------------------- 13_korkyt.rb
+define :wind do |secs|
+  with_fx :reverb, room: 0.8, mix: 0.4 do
+    with_fx :rlpf, cutoff: 70, res: 0.6, cutoff_slide: secs / 3.0 do |f|
+      [:d2, :a2, :d3, :f3, :a3].each do |n|
+        synth :hollow, note: n, amp: 0.6, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0
+      end
+      synth :bnoise, amp: 0.2, attack: secs / 3.0, sustain: secs / 3.0, release: secs / 3.0, cutoff: 90
+      control f, cutoff: 95
+      sleep secs / 3.0
+      control f, cutoff: 75
+      sleep secs * 2 / 3.0
+    end
+  end
+end
+define :perf_korkyt do
+  use_bpm 60
+  3.times do
+    wind 12
+  end
+end
+
+# ---------------------------------------------------------------- stage stems (00_stage_build_a_band.rb)
+STAGE_DANBAU = { syn: :blade, amp: 0.55, att: 0.005, dec: 0.25, sus_level: 0.55, rel: 0.9, slide: 0.15, bend: 2, cut: 2,
+  layers: [[0, 1], [12, 0.95], [19, 0.05]] }
+STAGE_BAU = [
+  [:a4, 1.5, :p], [:b4, 0.5, :p], [:a4, 1, :p], [:fs4, 1, :p], [:b4, 2, :p], [:d5, 1, :p],
+  [:b4, 1, :p], [:a4, 1, :p], [:fs4, 1, :p], [:d4, 1.5, :p], [:e4, 0.5, :l], [:e4, 3, :p],
+  [:fs4, 1, :p], [:a4, 1.5, :p], [:b4, 0.5, :p], [:d5, 1, :p], [:b4, 1, :p], [:fs4, 1, :p],
+  [:a4, 1, :l], [:b4, 2, :p], [:b4, 1, :p], [:a4, 0.5, :p], [:b4, 0.5, :l], [:e4, 2, :f],
+  [:a4, 2, :p], [:e4, 1, :p], [:fs4, 1, :p]
+]
+STAGE_CHORDS = [[:d3, :a3], [:b2, :fs3], [:d3, :a3], [:a2, :e3], [:d3, :a3], [:b2, :fs3], [:e3, :b3], [:a2, :e3]]
+STAGE_STRUM = [1, 0.5, 0.5, 1, 0.5, 0.5]
+JG_BAR = [
+  [:B, 1], [:D, 0.5], [:D, 0.5], [:K, 1], [:D, 1]
+]
+JG_FILL4 = [
+  [:B, 1], [:D, 0.5], [:D, 0.5], [:K, 0.5], [:K, 0.5], [:D, 0.5], [:D, 0.5]
+]
+JG_FILL8 = [
+  [:K, 0.5], [:D, 0.5], [:K, 0.5], [:D, 0.5], [:B, 0.5], [:D, 0.5], [:B, 1]
+]
+
+define :stem_rhythm do
+  use_bpm 90
+  [JG_BAR, JG_BAR, JG_BAR, JG_FILL4, JG_BAR, JG_BAR, JG_BAR, JG_FILL8].each do |bar|
+    play_hits :jg_hit, bar
+  end
+end
+define :stem_harmony do
+  use_bpm 90
+  with_fx :band_eq, freq: hz_to_midi(258), res: 0.6, db: 6 do
+    STAGE_CHORDS.each do |ch|
+      STAGE_STRUM.each do |b|
+        synth :pluck, note: ch[0], amp: 0.7, coef: 0.3, release: rt(0.6)
+        synth :pluck, note: ch[1], amp: 0.6, coef: 0.3, release: rt(0.6)
+        sleep b
+      end
+    end
+  end
+end
+define :stem_melody do
+  use_bpm 90
+  use_synth_defaults vibrato_rate: 4.5, vibrato_depth: 0.3, vibrato_delay: 0.15, vibrato_onset: 0.15
+  with_fx :reverb, room: 0.6, mix: 0.3 do
+    phrase STAGE_DANBAU, STAGE_BAU
+  end
+end
+
+# ================================================================ schedule
+use_bpm 60
+use_debug false
+
+# start beep: the cutter lines the recording up on it
+synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
+sleep 3
+puts "KZ_Dombra/perf"
+in_thread do
+  perf_dombra
+end
+sleep 39
+puts "KZ_Dombra/note0"
+in_thread do
+  note_dombra :d3
+end
+sleep 5
+puts "KZ_Dombra/note1"
+in_thread do
+  note_dombra :f3
+end
+sleep 5
+puts "KZ_Dombra/note2"
+in_thread do
+  note_dombra :g3
+end
+sleep 5
+puts "KZ_Dombra/note3"
+in_thread do
+  note_dombra :a3
+end
+sleep 5
+puts "KZ_Dombra/note4"
+in_thread do
+  note_dombra :c4
+end
+sleep 5
+puts "KZ_Dombra/note5"
+in_thread do
+  note_dombra :d4
+end
+sleep 5
+puts "KZ_Kobyz/perf"
+in_thread do
+  perf_kobyz
+end
+sleep 55
+puts "KZ_Kobyz/note0"
+in_thread do
+  note_kobyz :d4
+end
+sleep 6
+puts "KZ_Kobyz/note1"
+in_thread do
+  note_kobyz :f4
+end
+sleep 6
+puts "KZ_Kobyz/note2"
+in_thread do
+  note_kobyz :g4
+end
+sleep 6
+puts "KZ_Kobyz/note3"
+in_thread do
+  note_kobyz :a4
+end
+sleep 6
+puts "KZ_Kobyz/note4"
+in_thread do
+  note_kobyz :c5
+end
+sleep 6
+puts "KZ_Kobyz/note5"
+in_thread do
+  note_kobyz :d5
+end
+sleep 6
+puts "KZ_Sybyzgy/perf"
+in_thread do
+  perf_sybyzgy
+end
+sleep 41
+puts "KZ_Sybyzgy/note0"
+in_thread do
+  note_sybyzgy :d4
+end
+sleep 6
+puts "KZ_Sybyzgy/note1"
+in_thread do
+  note_sybyzgy :f4
+end
+sleep 6
+puts "KZ_Sybyzgy/note2"
+in_thread do
+  note_sybyzgy :g4
+end
+sleep 6
+puts "KZ_Sybyzgy/note3"
+in_thread do
+  note_sybyzgy :a4
+end
+sleep 6
+puts "KZ_Sybyzgy/note4"
+in_thread do
+  note_sybyzgy :c5
+end
+sleep 6
+puts "KZ_Sybyzgy/note5"
+in_thread do
+  note_sybyzgy :d5
+end
+sleep 6
+puts "KR_Eunggo/perf"
+in_thread do
+  perf_eunggo
+end
+sleep 50
+puts "KR_Eunggo/note0"
+in_thread do
+  note_eunggo :C
+end
+sleep 4
+puts "KR_Eunggo/note1"
+in_thread do
+  note_eunggo :S
+end
+sleep 4
+puts "KR_Geomungo/perf"
+in_thread do
+  perf_geomungo
+end
+sleep 42
+puts "KR_Geomungo/note0"
+in_thread do
+  note_geomungo :c3
+end
+sleep 6
+puts "KR_Geomungo/note1"
+in_thread do
+  note_geomungo :d3
+end
+sleep 6
+puts "KR_Geomungo/note2"
+in_thread do
+  note_geomungo :e3
+end
+sleep 6
+puts "KR_Geomungo/note3"
+in_thread do
+  note_geomungo :g3
+end
+sleep 6
+puts "KR_Geomungo/note4"
+in_thread do
+  note_geomungo :a3
+end
+sleep 6
+puts "KR_Geomungo/note5"
+in_thread do
+  note_geomungo :c4
+end
+sleep 6
+puts "KR_Haegeum/perf"
+in_thread do
+  perf_haegeum
+end
+sleep 45
+puts "KR_Haegeum/note0"
+in_thread do
+  note_haegeum :c5
+end
+sleep 6
+puts "KR_Haegeum/note1"
+in_thread do
+  note_haegeum :d5
+end
+sleep 6
+puts "KR_Haegeum/note2"
+in_thread do
+  note_haegeum :e5
+end
+sleep 6
+puts "KR_Haegeum/note3"
+in_thread do
+  note_haegeum :g5
+end
+sleep 6
+puts "KR_Haegeum/note4"
+in_thread do
+  note_haegeum :a5
+end
+sleep 6
+puts "KR_Haegeum/note5"
+in_thread do
+  note_haegeum :c6
+end
+sleep 6
+puts "VN_DanBau/perf"
+in_thread do
+  perf_danbau
+end
+sleep 49
+puts "VN_DanBau/note0"
+in_thread do
+  note_danbau :d4
+end
+sleep 6
+puts "VN_DanBau/note1"
+in_thread do
+  note_danbau :e4
+end
+sleep 6
+puts "VN_DanBau/note2"
+in_thread do
+  note_danbau :g4
+end
+sleep 6
+puts "VN_DanBau/note3"
+in_thread do
+  note_danbau :a4
+end
+sleep 6
+puts "VN_DanBau/note4"
+in_thread do
+  note_danbau :b4
+end
+sleep 6
+puts "VN_DanBau/note5"
+in_thread do
+  note_danbau :d5
+end
+sleep 6
+puts "VN_DanTranh/perf"
+in_thread do
+  perf_dantranh
+end
+sleep 52
+puts "VN_DanTranh/note0"
+in_thread do
+  note_dantranh :d4
+end
+sleep 7
+puts "VN_DanTranh/note1"
+in_thread do
+  note_dantranh :e4
+end
+sleep 7
+puts "VN_DanTranh/note2"
+in_thread do
+  note_dantranh :g4
+end
+sleep 7
+puts "VN_DanTranh/note3"
+in_thread do
+  note_dantranh :a4
+end
+sleep 7
+puts "VN_DanTranh/note4"
+in_thread do
+  note_dantranh :b4
+end
+sleep 7
+puts "VN_DanTranh/note5"
+in_thread do
+  note_dantranh :d5
+end
+sleep 7
+puts "VN_DanNguyet/perf"
+in_thread do
+  perf_dannguyet
+end
+sleep 42
+puts "VN_DanNguyet/note0"
+in_thread do
+  note_dannguyet :d4
+end
+sleep 5
+puts "VN_DanNguyet/note1"
+in_thread do
+  note_dannguyet :e4
+end
+sleep 5
+puts "VN_DanNguyet/note2"
+in_thread do
+  note_dannguyet :g4
+end
+sleep 5
+puts "VN_DanNguyet/note3"
+in_thread do
+  note_dannguyet :a4
+end
+sleep 5
+puts "VN_DanNguyet/note4"
+in_thread do
+  note_dannguyet :b4
+end
+sleep 5
+puts "VN_DanNguyet/note5"
+in_thread do
+  note_dannguyet :d5
+end
+sleep 5
+puts "VN_DanNhi/perf"
+in_thread do
+  perf_dannhi
+end
+sleep 39
+puts "VN_DanNhi/note0"
+in_thread do
+  note_dannhi :d4
+end
+sleep 6
+puts "VN_DanNhi/note1"
+in_thread do
+  note_dannhi :e4
+end
+sleep 6
+puts "VN_DanNhi/note2"
+in_thread do
+  note_dannhi :g4
+end
+sleep 6
+puts "VN_DanNhi/note3"
+in_thread do
+  note_dannhi :a4
+end
+sleep 6
+puts "VN_DanNhi/note4"
+in_thread do
+  note_dannhi :b4
+end
+sleep 6
+puts "VN_DanNhi/note5"
+in_thread do
+  note_dannhi :d5
+end
+sleep 6
+puts "VN_DongSonDrum/perf"
+in_thread do
+  perf_dongson
+end
+sleep 42
+puts "VN_DongSonDrum/note0"
+in_thread do
+  note_dongson :C
+end
+sleep 5
+puts "VN_DongSonDrum/note1"
+in_thread do
+  note_dongson :E
+end
+sleep 5
+puts "KZ_KorkytAta/perf"
+in_thread do
+  perf_korkyt
+end
+sleep 40
+puts "KZ_KorkytAta/note0"
+in_thread do
+  wind 7
+end
+sleep 9
+puts "Stems/rhythm"
+in_thread do
+  3.times do
+    stem_rhythm
+  end
+end
+sleep 70.0
+puts "Stems/harmony"
+in_thread do
+  3.times do
+    stem_harmony
+  end
+end
+sleep 70.0
+puts "Stems/melody"
+in_thread do
+  3.times do
+    stem_melody
+  end
+end
+sleep 70.0
+synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
+puts "DONE - stop the recording now"

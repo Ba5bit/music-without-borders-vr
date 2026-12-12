@@ -28,6 +28,13 @@ namespace MusicWithoutBorders
 
         AudioSource _src;
         AudioSource _perf;
+        InstrumentSounds.Set _set;
+        AudioClip[] _noteClips;
+        AudioClip _perfClip;
+        bool _perfLooked;
+
+        /// <summary>The note names on this instrument's circles and panel buttons: its own country's scale.</summary>
+        public string[] NoteNames => (_set ?? InstrumentSounds.For(InstrumentSounds.Key(gameObject)))?.names ?? InstrumentPlayer.Notes;
 
         public AudioSource Source => _src ? _src : (_src = GetComponent<AudioSource>());
 
@@ -36,6 +43,14 @@ namespace MusicWithoutBorders
             Setup(Source);
             _perf = gameObject.AddComponent<AudioSource>();
             Setup(_perf);
+            var key = InstrumentSounds.Key(gameObject);
+            _set = InstrumentSounds.For(key);
+            if (_set != null)
+            {
+                _noteClips = new AudioClip[_set.names.Length];
+                for (int i = 0; i < _noteClips.Length; i++) _noteClips[i] = InstrumentSounds.Clip(key, "note" + i);
+                if (sample == null) sample = _noteClips[0];
+            }
         }
 
         static void Setup(AudioSource s)
@@ -52,6 +67,7 @@ namespace MusicWithoutBorders
         public void PlayNote(float semitones, float velocity = 1f)
         {
             float ratio = Mathf.Pow(2f, semitones / 12f);
+            if (_set != null) { int i = Nearest(baseHz * ratio); if (Recorded(i)) { PlayRecorded(i, velocity); return; } }
             Played?.Invoke(this);
             if (noteClip != null)
             {
@@ -63,9 +79,17 @@ namespace MusicWithoutBorders
             Source.PlayOneShot(ProceduralAudio.Note(voice, baseHz * ratio), volume * velocity);
         }
 
-        /// <summary>Play a degree of the D pentatonic scale (0 = D). Used by the panel's note buttons.</summary>
+        /// <summary>Play the instrument's own note number <paramref name="degree"/> (its scale, low to high), or a
+        /// degree of the D pentatonic scale for an instrument without its own set. Used by the circles and panel buttons.</summary>
         public void PlayScaleDegree(int degree)
         {
+            if (_set != null)
+            {
+                int i = Mathf.Clamp(degree, 0, _set.names.Length - 1);
+                if (Recorded(i)) PlayRecorded(i, 1f);
+                else { Played?.Invoke(this); Source.pitch = 1f; Source.PlayOneShot(ProceduralAudio.Note(voice, _set.hz[i]), volume); }
+                return;
+            }
             int[] p = ProceduralAudio.Pentatonic;
             int semis = p[((degree % 5) + 5) % 5] + 12 * Mathf.FloorToInt(degree / 5f);
             // keep the instrument's register: transpose so degree 0 is the D nearest baseHz
@@ -79,6 +103,23 @@ namespace MusicWithoutBorders
             Played?.Invoke(this);
             Source.pitch = 1f;
             Source.PlayOneShot(ProceduralAudio.Note(voice, hz), volume);
+        }
+
+        bool Recorded(int i) => _noteClips != null && i >= 0 && i < _noteClips.Length && _noteClips[i] != null;
+
+        void PlayRecorded(int i, float velocity)
+        {
+            Played?.Invoke(this);
+            Source.pitch = 1f;
+            Source.PlayOneShot(_noteClips[i], volume * velocity);
+        }
+
+        /// <summary>The instrument's own note closest to a pitch (strings and drum heads touched by hand).</summary>
+        int Nearest(float hz)
+        {
+            int best = 0; float bestD = float.MaxValue;
+            for (int i = 0; i < _set.hz.Length; i++) { float d = Mathf.Abs(Mathf.Log(hz / _set.hz[i], 2f)); if (d < bestD) { bestD = d; best = i; } }
+            return best;
         }
 
         public void PlaySample()
@@ -109,7 +150,8 @@ namespace MusicWithoutBorders
         public void ReplayPerformance()
         {
             Solo(); _paused = false;
-            _perf.clip = performance != null ? performance : ProceduralAudio.Phrase(voice, baseHz, name.GetHashCode() & 0xffff);
+            if (!_perfLooked) { _perfLooked = true; _perfClip = performance != null ? performance : InstrumentSounds.Clip(InstrumentSounds.Key(gameObject), "perf"); }
+            _perf.clip = _perfClip != null ? _perfClip : ProceduralAudio.Phrase(voice, baseHz, name.GetHashCode() & 0xffff);
             _perf.volume = volume; _perf.time = 0f;
             _perf.Play();
             Played?.Invoke(this);

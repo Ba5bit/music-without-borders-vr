@@ -42,7 +42,7 @@ helpers = stage[: stage.index("DANBAU = ")]
 
 # these performances are real recordings now (Resources/Sounds/CREDITS.md): never render or cut over them
 # these circle notes are cut from the real recordings: never render or cut over them either
-REAL_NOTES = {"KZ_Sybyzgy", "VN_DanNhi"}
+REAL_NOTES = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanNhi"}
 REAL_PERF = {"KZ_Dombra", "KZ_Kobyz", "KZ_Sybyzgy", "VN_DanTranh", "VN_DanNhi", "VN_DanNguyet"}
 
 # root object in the scene -> (script, note function, notes, note slot s, perf seconds)

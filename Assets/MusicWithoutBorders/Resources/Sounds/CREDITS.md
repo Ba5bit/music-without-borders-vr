@@ -19,6 +19,8 @@ Still synthetic (made with the Sonic Pi scripts in Tools/SonicPi): Dong Son drum
 
 ## Notes and Build a Band stems
 
-The sybyzgy and dan nhi circle notes are single notes cut from the Omir Tolgauy and dan nhi recordings above
-(same educational-use terms), tuned by up to a few semitones to the circle's notes.
+The sybyzgy and dan nhi circle notes are single notes cut from the Omir Tolgauy and dan nhi recordings above,
+and the dombra and kobyz circle notes from two note-by-note clips Almas supplied ("dombyra notes.mp3",
+"qobyz notes.mp3", source and licence not given). Same educational-use terms; each tuned by up to a few
+semitones to the circle's notes.
 All other single notes and the three stems are synthesised by the Sonic Pi scripts in Tools/SonicPi, made for this project.

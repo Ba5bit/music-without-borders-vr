@@ -878,66 +878,6 @@ puts "Warm-up done, recording starts now"
 # start beep: the cutter lines the recording up on it
 synth :beep, note: 100, amp: 1, attack: 0, sustain: 0.03, release: 0.02
 sleep 3
-puts "KZ_Dombra/note0"
-in_thread do
-  note_dombra :d3
-end
-sleep 5
-puts "KZ_Dombra/note1"
-in_thread do
-  note_dombra :f3
-end
-sleep 5
-puts "KZ_Dombra/note2"
-in_thread do
-  note_dombra :g3
-end
-sleep 5
-puts "KZ_Dombra/note3"
-in_thread do
-  note_dombra :a3
-end
-sleep 5
-puts "KZ_Dombra/note4"
-in_thread do
-  note_dombra :c4
-end
-sleep 5
-puts "KZ_Dombra/note5"
-in_thread do
-  note_dombra :d4
-end
-sleep 5
-puts "KZ_Kobyz/note0"
-in_thread do
-  note_kobyz :d4
-end
-sleep 6
-puts "KZ_Kobyz/note1"
-in_thread do
-  note_kobyz :f4
-end
-sleep 6
-puts "KZ_Kobyz/note2"
-in_thread do
-  note_kobyz :g4
-end
-sleep 6
-puts "KZ_Kobyz/note3"
-in_thread do
-  note_kobyz :a4
-end
-sleep 6
-puts "KZ_Kobyz/note4"
-in_thread do
-  note_kobyz :c5
-end
-sleep 6
-puts "KZ_Kobyz/note5"
-in_thread do
-  note_kobyz :d5
-end
-sleep 6
 puts "KR_Eunggo/perf"
 in_thread do
   perf_eunggo

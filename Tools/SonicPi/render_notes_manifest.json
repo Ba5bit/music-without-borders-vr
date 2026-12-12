@@ -1,324 +1,240 @@
 {
- "end_beep": 273.0,
+ "end_beep": 207.0,
  "clips": [
   {
-   "name": "KZ_Dombra/note0",
-   "start": 3.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":d3"
-  },
-  {
-   "name": "KZ_Dombra/note1",
-   "start": 8.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":f3"
-  },
-  {
-   "name": "KZ_Dombra/note2",
-   "start": 13.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":g3"
-  },
-  {
-   "name": "KZ_Dombra/note3",
-   "start": 18.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":a3"
-  },
-  {
-   "name": "KZ_Dombra/note4",
-   "start": 23.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":c4"
-  },
-  {
-   "name": "KZ_Dombra/note5",
-   "start": 28.0,
-   "length": 5,
-   "kind": "note",
-   "note": ":d4"
-  },
-  {
-   "name": "KZ_Kobyz/note0",
-   "start": 33.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":d4"
-  },
-  {
-   "name": "KZ_Kobyz/note1",
-   "start": 39.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":f4"
-  },
-  {
-   "name": "KZ_Kobyz/note2",
-   "start": 45.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":g4"
-  },
-  {
-   "name": "KZ_Kobyz/note3",
-   "start": 51.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":a4"
-  },
-  {
-   "name": "KZ_Kobyz/note4",
-   "start": 57.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":c5"
-  },
-  {
-   "name": "KZ_Kobyz/note5",
-   "start": 63.0,
-   "length": 6,
-   "kind": "note",
-   "note": ":d5"
-  },
-  {
    "name": "KR_Eunggo/note0",
-   "start": 69.0,
+   "start": 3.0,
    "length": 5,
    "kind": "note",
    "note": ":C"
   },
   {
    "name": "KR_Eunggo/note1",
-   "start": 74.0,
+   "start": 8.0,
    "length": 5,
    "kind": "note",
    "note": ":S"
   },
   {
    "name": "KR_Geomungo/note0",
-   "start": 79.0,
+   "start": 13.0,
    "length": 6,
    "kind": "note",
    "note": ":c3"
   },
   {
    "name": "KR_Geomungo/note1",
-   "start": 85.0,
+   "start": 19.0,
    "length": 6,
    "kind": "note",
    "note": ":d3"
   },
   {
    "name": "KR_Geomungo/note2",
-   "start": 91.0,
+   "start": 25.0,
    "length": 6,
    "kind": "note",
    "note": ":e3"
   },
   {
    "name": "KR_Geomungo/note3",
-   "start": 97.0,
+   "start": 31.0,
    "length": 6,
    "kind": "note",
    "note": ":g3"
   },
   {
    "name": "KR_Geomungo/note4",
-   "start": 103.0,
+   "start": 37.0,
    "length": 6,
    "kind": "note",
    "note": ":a3"
   },
   {
    "name": "KR_Geomungo/note5",
-   "start": 109.0,
+   "start": 43.0,
    "length": 6,
    "kind": "note",
    "note": ":c4"
   },
   {
    "name": "KR_Haegeum/note0",
-   "start": 115.0,
+   "start": 49.0,
    "length": 6,
    "kind": "note",
    "note": ":c5"
   },
   {
    "name": "KR_Haegeum/note1",
-   "start": 121.0,
+   "start": 55.0,
    "length": 6,
    "kind": "note",
    "note": ":d5"
   },
   {
    "name": "KR_Haegeum/note2",
-   "start": 127.0,
+   "start": 61.0,
    "length": 6,
    "kind": "note",
    "note": ":e5"
   },
   {
    "name": "KR_Haegeum/note3",
-   "start": 133.0,
+   "start": 67.0,
    "length": 6,
    "kind": "note",
    "note": ":g5"
   },
   {
    "name": "KR_Haegeum/note4",
-   "start": 139.0,
+   "start": 73.0,
    "length": 6,
    "kind": "note",
    "note": ":a5"
   },
   {
    "name": "KR_Haegeum/note5",
-   "start": 145.0,
+   "start": 79.0,
    "length": 6,
    "kind": "note",
    "note": ":c6"
   },
   {
    "name": "VN_DanBau/note0",
-   "start": 151.0,
+   "start": 85.0,
    "length": 6,
    "kind": "note",
    "note": ":d4"
   },
   {
    "name": "VN_DanBau/note1",
-   "start": 157.0,
+   "start": 91.0,
    "length": 6,
    "kind": "note",
    "note": ":e4"
   },
   {
    "name": "VN_DanBau/note2",
-   "start": 163.0,
+   "start": 97.0,
    "length": 6,
    "kind": "note",
    "note": ":g4"
   },
   {
    "name": "VN_DanBau/note3",
-   "start": 169.0,
+   "start": 103.0,
    "length": 6,
    "kind": "note",
    "note": ":a4"
   },
   {
    "name": "VN_DanBau/note4",
-   "start": 175.0,
+   "start": 109.0,
    "length": 6,
    "kind": "note",
    "note": ":b4"
   },
   {
    "name": "VN_DanBau/note5",
-   "start": 181.0,
+   "start": 115.0,
    "length": 6,
    "kind": "note",
    "note": ":d5"
   },
   {
    "name": "VN_DanTranh/note0",
-   "start": 187.0,
+   "start": 121.0,
    "length": 7,
    "kind": "note",
    "note": ":d4"
   },
   {
    "name": "VN_DanTranh/note1",
-   "start": 194.0,
+   "start": 128.0,
    "length": 7,
    "kind": "note",
    "note": ":e4"
   },
   {
    "name": "VN_DanTranh/note2",
-   "start": 201.0,
+   "start": 135.0,
    "length": 7,
    "kind": "note",
    "note": ":g4"
   },
   {
    "name": "VN_DanTranh/note3",
-   "start": 208.0,
+   "start": 142.0,
    "length": 7,
    "kind": "note",
    "note": ":a4"
   },
   {
    "name": "VN_DanTranh/note4",
-   "start": 215.0,
+   "start": 149.0,
    "length": 7,
    "kind": "note",
    "note": ":b4"
   },
   {
    "name": "VN_DanTranh/note5",
-   "start": 222.0,
+   "start": 156.0,
    "length": 7,
    "kind": "note",
    "note": ":d5"
   },
   {
    "name": "VN_DanNguyet/note0",
-   "start": 229.0,
+   "start": 163.0,
    "length": 5,
    "kind": "note",
    "note": ":d4"
   },
   {
    "name": "VN_DanNguyet/note1",
-   "start": 234.0,
+   "start": 168.0,
    "length": 5,
    "kind": "note",
    "note": ":e4"
   },
   {
    "name": "VN_DanNguyet/note2",
-   "start": 239.0,
+   "start": 173.0,
    "length": 5,
    "kind": "note",
    "note": ":g4"
   },
   {
    "name": "VN_DanNguyet/note3",
-   "start": 244.0,
+   "start": 178.0,
    "length": 5,
    "kind": "note",
    "note": ":a4"
   },
   {
    "name": "VN_DanNguyet/note4",
-   "start": 249.0,
+   "start": 183.0,
    "length": 5,
    "kind": "note",
    "note": ":b4"
   },
   {
    "name": "VN_DanNguyet/note5",
-   "start": 254.0,
+   "start": 188.0,
    "length": 5,
    "kind": "note",
    "note": ":d5"
   },
   {
    "name": "VN_DongSonDrum/note0",
-   "start": 259.0,
+   "start": 193.0,
    "length": 7,
    "kind": "note",
    "note": ":C"
   },
   {
    "name": "VN_DongSonDrum/note1",
-   "start": 266.0,
+   "start": 200.0,
    "length": 7,
    "kind": "note",
    "note": ":E"

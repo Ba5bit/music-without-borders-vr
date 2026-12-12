@@ -27,7 +27,7 @@ namespace MusicWithoutBorders
         static readonly Dictionary<string, Set> Sets = new Dictionary<string, Set>
         {
             { "KZ_Dombra",      Midi("D F G A C D'", 50, 53, 55, 57, 60, 62) },
-            { "KZ_Kobyz",       Midi("D F G A C D'", 62, 65, 67, 69, 72, 74) },
+            { "KZ_Kobyz",       Midi("D F G A C D'", 50, 53, 55, 57, 60, 62) },   // real notes, low like the recording
             { "KZ_Sybyzgy",     Midi("D F G A C D'", 74, 77, 79, 81, 84, 86) },   // real notes, an octave up like the recording
             { "KR_Eunggo",      new Set { names = new[] { "Loud", "Soft" }, hz = new[] { 98f, 147f } } },
             { "KR_Geomungo",    Midi("C D E G A C'", 48, 50, 52, 55, 57, 60) },

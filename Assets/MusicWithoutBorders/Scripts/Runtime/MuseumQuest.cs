@@ -55,7 +55,7 @@ namespace MusicWithoutBorders
             _tasks.Add(new Task { title = "Play eight different instruments", hint = "Point at one and pull the trigger", goal = Mathf.Min(8, all), done = () => _played.Count });
             _tasks.Add(new Task { title = "Ring the Divine Bell", hint = "It hangs at the back of the Korean room", goal = 1, done = () => _bell ? 1 : 0 });
             _tasks.Add(new Task { title = "Beat the Đông Sơn drum", hint = "At the back of the Vietnamese room", goal = 1, done = () => _drum ? 1 : 0 });
-            _tasks.Add(new Task { title = "Hear the three music stories", hint = "Each country room has a story screen", goal = 3, done = () => _stories.Count });
+            _tasks.Add(new Task { title = "Watch the three music stories", hint = "Each country room has a story screen", goal = 3, done = () => _stories.Count });
             _tasks.Add(new Task { title = "Build a band on the stage", hint = "Bring the dombra, the eunggo and the đàn bầu", goal = 3, done = () => _pads.Count });
             BuildTracker(); BuildBook(); _ready = Time.time + 5f; Refresh();
         }
